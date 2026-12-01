@@ -231,7 +231,8 @@ async function syncAll(quiet){
     const mon=ymd().slice(0,7);const prev=addDays(mon+'-01',-1).slice(0,7);
     for(const m of [prev,mon]){const r=await getJson(`daily/${m}.json`);if(r.data){for(const[k,v]of Object.entries(r.data)){if(!S.dailyDirty[k])S.daily[k]=v}}}
     save('daily');
-    const cj=await getJson('cards.json');if(cj.data&&cj.data.built!==ls.get('hub-cards',{})?.built){ls.set('hub-cards',cj.data);loadCards(cj.data)}
+    const root=await listDir('');const cf=root.find(f=>f.name==='cards.json');
+    if(cf&&(cf.sha!==ls.get('hub-cards-sha','')||!S.cards.length)){const cj=await getJson('cards.json');if(cj.data){ls.set('hub-cards',cj.data);ls.set('hub-cards-sha',cf.sha);loadCards(cj.data)}}
     S.synced=new Date().toISOString();ls.set('hub-synced',S.synced);S.syncErr='';
   }catch(e){S.syncErr=e.status===401?'토큰 확인 필요':(e.status===403?'권한 부족':'연결 실패');if(!quiet)toast('동기화 실패: '+S.syncErr)}
   render();
