@@ -632,7 +632,7 @@ function viewLotto(){
         <div class="lt-hist"><span>기록 전 구매 <span class="muted">(추정 주 ${won(P.perWeek)}원 × ${P.weeks}주)</span></span><span>−${won(P.cost)}</span></div>
         ${P.wins?`<div class="lt-hist"><span>기록 전 당첨</span><span>+${won(P.wins)}</span></div>`:''}
         <div class="lt-hist"><span>기록 ${T.rounds}회 <span class="muted">(1241회~)</span></span><span>${tp>=0?'+':''}${won(tp)}</span></div>
-        <div class="muted" style="margin-top:6px">${P.wins?'':'기록 전 당첨금(4등 등)은 아직 안 넣음 · '}기록 전 금액은 추정</div></div>`}
+        <div class="muted" style="margin-top:6px">${P.offset?'기록 전 당첨금은 15,000원 넘게 산 주의 추가 구매와 상쇄로 봄 · ':''}기록 전 금액은 추정</div></div>`}
     h+=`<div class="card"><h3>회차별 <span class="muted">${T.rounds}회 누적 ${tp>=0?'+':''}${won(tp)}원</span></h3>
       ${R.map((x,i)=>{const p=x.win-x.cost,hide=i===0&&!seen;return`<div class="lt-hist"><span>${x.round}회</span><span class="muted">${hide?'결과 가림':`${Object.keys(x.ranks).length?Object.entries(x.ranks).map(([k,v])=>`${k}등${v>1?'×'+v:''}`).join(' '):'—'} · ${p>=0?'+':''}${won(p)}`}</span></div>`}).join('')}
       <div class="muted" style="margin-top:8px">당첨금은 세후 · 구매 ${won(T.cost)}원 / 당첨 ${won(T.win)}원 · ${esc(L.built)} 기준</div></div>`;
