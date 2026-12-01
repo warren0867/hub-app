@@ -109,7 +109,7 @@ header.top .sub{color:var(--ink2);font-size:13px;font-weight:500}
 .flash .term{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.2;word-break:keep-all}
 .flash .full{font-size:15px;color:var(--ink2);font-weight:500}
 .flash .say{font-size:13px;color:var(--ink3)}
-.flash .back{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.flash .back{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;overflow-y:auto;padding-bottom:28px;-webkit-overflow-scrolling:touch}.flash .back>:first-child{margin-top:auto}.flash .back>:last-child{margin-bottom:auto}
 .flash .back .term-s{font-size:15px;font-weight:800;color:var(--mint-d)}
 .flash .def{font-size:23px;font-weight:700;line-height:1.4;letter-spacing:-.01em;word-break:keep-all}
 .flash .box{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;word-break:keep-all}
@@ -240,7 +240,7 @@ const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,''))
 const b64e=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(x)};
 async function gh(path,opt={}){
   const r=await fetch(API+path+(opt.method?'':`?t=${Date.now()}`),{...opt,cache:'no-store',headers:{Authorization:'Bearer '+token(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});
-  if(r.status===404)return null;
+  if(r.status===404&&!opt.method)return null;
   if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}
   return r.json();
 }
@@ -254,54 +254,91 @@ const S={
   board:ls.get('hub-board',null), lotto:ls.get('hub-lotto',null), ltMk:ls.get('hub-lotto-mk',{}), ltOpen:ls.get('hub-lotto-open',{}), ltSeen:ls.get('hub-lotto-seen',{}), tasks:ls.get('hub-tasks',null), inbody:ls.get('hub-inbody',null),
   inbox:ls.get('hub-inbox',[]), daily:ls.get('hub-daily',{}), synced:ls.get('hub-synced',''), syncErr:'',
   cards:[], srs:ls.get('hub-srs',{}), log:ls.get('hub-studylog',{}), taskSeg:'focus', dictQ:'', dictDeck:'all',
-  memoQ:ls.get('hub-memo-q',[]), dailyDirty:ls.get('hub-daily-dirty',{}),
+  memoQ:ls.get('hub-memo-q',[]), dailyDirty:ls.get('hub-daily-dirty',{}), ibQ:ls.get('hub-ib-q',[]), doneQ:ls.get('hub-done-q',[]), seq:ls.get('hub-seq',0),
 };
-const save=k=>ls.set({ltOpen:'hub-lotto-open',lotto:'hub-lotto',ltMk:'hub-lotto-mk',ltSeen:'hub-lotto-seen',board:'hub-board',tasks:'hub-tasks',inbody:'hub-inbody',inbox:'hub-inbox',daily:'hub-daily',srs:'hub-srs',log:'hub-studylog',memoQ:'hub-memo-q',dailyDirty:'hub-daily-dirty'}[k],S[k]);
+const save=k=>ls.set({ltOpen:'hub-lotto-open',lotto:'hub-lotto',ltMk:'hub-lotto-mk',ltSeen:'hub-lotto-seen',board:'hub-board',tasks:'hub-tasks',inbody:'hub-inbody',inbox:'hub-inbox',daily:'hub-daily',srs:'hub-srs',log:'hub-studylog',memoQ:'hub-memo-q',dailyDirty:'hub-daily-dirty',ibQ:'hub-ib-q',doneQ:'hub-done-q',seq:'hub-seq'}[k],S[k]);
 
 async function syncAll(quiet){
   if(!token()){S.syncErr='토큰 없음';render();return}
+  let flushErr=null;
+  try{await flushAll()}catch(e){flushErr=e}
   try{
-    await flushMemos(); await flushDaily();
     const [b,t,i,inbox,lt]=await Promise.all([getJson('board.json'),getJson('tasks.json'),getJson('health/inbody.json'),listDir('inbox'),getJson('lotto.json')]);
+    if(!t.data&&!b.data){const e=new Error('저장소 접근 불가');e.status=404;throw e}
     if(lt.data){S.lotto=lt.data;save('lotto')}
     if(b.data){S.board=b.data;save('board')}
-    if(t.data){S.tasks=t.data;S.tasksSha=t.sha;save('tasks')}
-    if(i.data){S.inbody=i.data;S.inbodySha=i.sha;save('inbody')}
+    if(t.data){S.tasks=t.data;S.tasksSha=t.sha;applyDoneQ();save('tasks')}
+    if(i.data){S.inbody=i.data;S.inbodySha=i.sha;applyIbQ();save('inbody')}
     const files=inbox.filter(f=>f.name.endsWith('.json'));
     const known=Object.fromEntries((S.inbox||[]).map(m=>[m.id,m]));
     S.inbox=await Promise.all(files.map(async f=>{const id=f.name.slice(0,-5);if(known[id])return known[id];const r=await getJson('inbox/'+f.name);return{id,...(r.data||{})}}));save('inbox');
     const mon=ymd().slice(0,7);const prev=addDays(mon+'-01',-1).slice(0,7);
-    for(const m of [prev,mon]){const r=await getJson(`daily/${m}.json`);if(r.data){for(const[k,v]of Object.entries(r.data)){if(!S.dailyDirty[k])S.daily[k]=v}}}
+    for(const m of [prev,mon]){const r=await getJson(`daily/${m}.json`);if(r.data){for(const[k,v]of Object.entries(r.data)){S.daily[k]={...v,...dirtyFields(k)}}}}
     save('daily');
     const root=await listDir('');const cf=root.find(f=>f.name==='cards.json');
     if(cf&&(cf.sha!==ls.get('hub-cards-sha','')||!S.cards.length)){const cj=await getJson('cards.json');if(cj.data){ls.set('hub-cards',cj.data);ls.set('hub-cards-sha',cf.sha);loadCards(cj.data)}}
-    S.synced=new Date().toISOString();ls.set('hub-synced',S.synced);S.syncErr='';
-  }catch(e){S.syncErr=e.status===401?'토큰 확인 필요':(e.status===403?'권한 부족':'연결 실패');if(!quiet)toast('동기화 실패: '+S.syncErr)}
+    S.synced=new Date().toISOString();ls.set('hub-synced',S.synced);S.syncErr=flushErr?errLabel(flushErr):'';
+  }catch(e){S.syncErr=errLabel(e);if(!quiet)toast('동기화 실패: '+S.syncErr)}
   render();
 }
+function errLabel(e){return e.status===401?'토큰 확인 필요':e.status===403?'권한 부족·호출 제한':e.status===404?'저장소 접근 불가':e.status?'전송 실패 '+e.status:'오프라인'}
+function pendingN(){return S.memoQ.length+S.ibQ.length+S.doneQ.length+Object.keys(S.dailyDirty).length}
+/* 전송: 한 번에 하나만 돌고, 성공한 항목만 대기열에서 뺀다. 한 건 실패해도 나머지는 계속. */
+let flushing=null,flushAgain=false;
+function flushAll(){if(flushing){flushAgain=true;return flushing}
+  flushing=(async()=>{let err=null;do{flushAgain=false;
+    for(const f of [flushMemos,flushDaily,flushInbody,flushDone]){try{await f()}catch(e){err=err||e}}
+  }while(flushAgain);if(err)throw err})().finally(()=>{flushing=null});return flushing}
 async function flushMemos(){
-  while(S.memoQ.length){const m=S.memoQ[0];
-    await putJson(`inbox/${m.id}.json`,{text:m.text,at:m.at,from:'app'},null,'memo: '+m.text.slice(0,40));
-    S.memoQ.shift();save('memoQ');
-    if(!S.inbox.find(x=>x.id===m.id)){S.inbox.push({id:m.id,text:m.text,at:m.at});save('inbox')}}
-}
-async function flushDaily(){
-  const days=Object.keys(S.dailyDirty);if(!days.length)return;
-  const months=[...new Set(days.map(d=>d.slice(0,7)))];
-  for(const m of months){
-    for(let tryN=0;tryN<2;tryN++){
-      const r=await getJson(`daily/${m}.json`);const data=r.data||{};
-      days.filter(d=>d.startsWith(m)).forEach(d=>data[d]=S.daily[d]);
-      try{await putJson(`daily/${m}.json`,data,r.sha,`daily: ${m}`);break}catch(e){if(e.status!==409||tryN)throw e}
-    }
-    days.filter(d=>d.startsWith(m)).forEach(d=>delete S.dailyDirty[d]);save('dailyDirty');
+  for(const m of [...S.memoQ]){
+    const path=`inbox/${m.id}.json`;
+    try{await putJson(path,{text:m.text,at:m.at,from:'app'},null,'memo: '+m.text.slice(0,40))}
+    catch(e){if(e.status!==422)throw e;const r=await getJson(path);if(!r.data||r.data.text!==m.text)throw e} // 이미 올라간 같은 메모면 완료
+    S.memoQ=S.memoQ.filter(x=>x.id!==m.id);save('memoQ');
+    if(!S.inbox.find(x=>x.id===m.id)){S.inbox.push({id:m.id,text:m.text,at:m.at});save('inbox')}
   }
+}
+function dirtyFields(day){const d=S.dailyDirty[day];if(!d)return{};const v=S.daily[day]||{};const keys=d===1?Object.keys(v).filter(k=>k!=='t'):Object.keys(d);return Object.fromEntries(keys.filter(k=>k in v).map(k=>[k,v[k]]))}
+async function flushDaily(){
+  const snap=JSON.parse(JSON.stringify(S.dailyDirty));const days=Object.keys(snap);if(!days.length)return;
+  for(const m of [...new Set(days.map(d=>d.slice(0,7)))]){
+    const md=days.filter(d=>d.startsWith(m));
+    for(let tryN=0;;tryN++){
+      const r=await getJson(`daily/${m}.json`);const data=r.data||{};
+      md.forEach(d=>{data[d]={...(data[d]||{}),...dirtyFields(d),t:new Date().toISOString()}});
+      try{await putJson(`daily/${m}.json`,data,r.sha,`daily: ${m}`);break}catch(e){if(e.status!==409||tryN>=2)throw e}
+    }
+    md.forEach(d=>{const cur=S.dailyDirty[d],sn=snap[d];if(!cur)return;
+      if(sn===1||cur===1){if(cur===sn)delete S.dailyDirty[d];return}
+      for(const k of Object.keys(sn))if(cur[k]===sn[k])delete cur[k];
+      if(!Object.keys(cur).length)delete S.dailyDirty[d]});
+    save('dailyDirty');
+  }
+}
+function applyIbQ(){if(!S.ibQ.length)return;S.inbody=S.inbody||{records:[]};for(const q of S.ibQ)S.inbody.records=mergeIb(S.inbody.records,q)}
+function mergeIb(recs,q){const old=recs.find(x=>x.date===q.date)||{date:q.date};const m={...old,...q.f};if(m.weight&&m.fatPct)m.fatKg=Math.round(m.weight*m.fatPct)/100;return recs.filter(x=>x.date!==q.date).concat(m).sort((a,b)=>a.date.localeCompare(b.date))}
+async function flushInbody(){
+  for(const q of [...S.ibQ]){
+    for(let tryN=0;;tryN++){const g=await getJson('health/inbody.json');const d=g.data||{records:[]};d.records=mergeIb(d.records||[],q);
+      try{await putJson('health/inbody.json',d,g.sha,'app: 인바디 '+q.date);break}catch(e){if(e.status!==409||tryN>=2)throw e}}
+    S.ibQ=S.ibQ.filter(x=>x!==q&&!(x.date===q.date&&JSON.stringify(x.f)===JSON.stringify(q.f)));save('ibQ');
+  }
+}
+function applyDoneQ(){for(const q of S.doneQ){const t=S.tasks?.tasks?.find(x=>x.id===q.id);if(t&&t.lv!=='done'){t.lv='done';t.doneAt=q.at}}}
+async function flushDone(){
+  if(!S.doneQ.length)return;
+  for(let tryN=0;;tryN++){const r=await getJson('tasks.json');if(!r.data)throw Object.assign(new Error('tasks'),{status:404});
+    let ch=false;for(const q of S.doneQ){const t=r.data.tasks.find(x=>x.id===q.id);if(t&&t.lv!=='done'){t.lv='done';t.doneAt=t.doneAt||q.at;ch=true}}
+    if(!ch)break;r.data.updated=new Date().toISOString();
+    try{await putJson('tasks.json',r.data,r.sha,`app: ${S.doneQ.map(q=>q.id).join(',')} 완료`);S.tasks=r.data;save('tasks');break}catch(e){if(e.status!==409||tryN>=2)throw e}}
+  S.doneQ=[];save('doneQ');
 }
 let dailyTimer;
 function setDaily(day,patch){
   S.daily[day]={...(S.daily[day]||{}),...patch,t:new Date().toISOString()};save('daily');
-  S.dailyDirty[day]=1;save('dailyDirty');
-  clearTimeout(dailyTimer);dailyTimer=setTimeout(()=>{if(token())flushDaily().catch(()=>{})},1200);
+  let d=S.dailyDirty[day];if(d===1)d=Object.fromEntries(Object.keys(S.daily[day]).filter(k=>k!=='t').map(k=>[k,0]));d=d||{};
+  for(const k of Object.keys(patch))d[k]=++S.seq;S.dailyDirty[day]=d;save('seq');save('dailyDirty');
+  clearTimeout(dailyTimer);dailyTimer=setTimeout(()=>{if(token())flushAll().catch(()=>{}).finally(render)},1200);
 }
 
 /* ============ 할일 모으기 ============ */
@@ -373,7 +410,7 @@ function renderStudy(){
   if(!c){
     el.innerHTML=`<div class="bar-top"><button class="icon-btn" data-act="close">${X}</button><div class="prog"><i style="width:100%"></i></div></div>
     <div class="done-view"><div class="big">🎉</div><div style="font-size:22px;font-weight:800">${ST.total}장 끝!</div>
-    <div class="muted" style="font-size:14px">알아요 ${ST.okN} · 몰라요 ${ST.total-ST.okN} · 연속 ${streak()}일째</div>
+    <div class="muted" style="font-size:14px">${ST.heard?`들음 ${ST.heard}장 · `:''}${ST.okN||ST.again.length?`맞힘 ${ST.okN} · 몰라요 ${ST.again.length} · `:''}연속 ${streak()}일째</div>
     <div style="width:100%;max-width:320px;display:grid;gap:8px;margin-top:14px"><button class="btn" data-act="more">10장 더</button><button class="btn ghost" data-act="close">닫기</button></div></div>`;
     return;
   }
@@ -412,7 +449,7 @@ async function speakLoop(){
     await speak(c.say||c.term);if(!ST?.audio)break;await wait(1300);if(!ST?.audio)break;
     ST.flipped=true;renderStudy();await speak(c.def);if(!ST?.audio)break;
     if(c.ex){await wait(500);await speak('예를 들면, '+c.ex)}if(!ST?.audio)break;await wait(1200);
-    if(ST&&ST.audio){ST.i++;}
+    if(ST&&ST.audio){ST.heard=(ST.heard||0)+1;ST.i++;}
   }
   if(ST){ST.audio=false;speechSynthesis.cancel();renderStudy()}
 }
@@ -451,7 +488,7 @@ function viewToday(){
   <div class="card"><h3>오늘 체크인 <span class="muted">${syncLabel()}</span></h3>
     <div class="checkin">
       <button class="ck ${dd.gym?'on':''}" data-act="gym"><span class="e">🏋️</span><span class="l">운동</span><span class="v">${dd.gym?'했음':'안 함'}</span></button>
-      <label class="ck ${dd.steps?'on':''}"><span class="e">👟</span><span class="l">걸음 수</span><input id="steps" inputmode="numeric" pattern="[0-9]*" placeholder="입력" value="${dd.steps??''}"></label>
+      <label class="ck ${dd.steps?'on':''}"><span class="e">👟</span><span class="l">걸음 수</span><input id="steps" inputmode="numeric" pattern="[0-9]*" placeholder="입력" value="${Number.isFinite(+dd.steps)&&dd.steps!==null&&dd.steps!==''?+dd.steps:''}"></label>
       <button class="ck drink ${dd.drink?'on':''}" data-act="drink"><span class="e">🍺</span><span class="l">음주</span><span class="v">${dd.drink?'마심':dd.drink===false?'안 마심':'—'}</span></button>
     </div></div>
   <div class="card"><h3>지금 할 일 <button data-tab-go="tasks">전체 ${allItems().length} →</button></h3>${focus.length?focus.map(taskRow).join(''):'<div class="empty">급한 일 없음 👍</div>'}
@@ -466,7 +503,7 @@ function viewToday(){
 }
 const GEAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 function greet(){return{commute:'출근길이에요',gym:'좋은 오전이에요',lunch:'점심시간이에요',work:'오후도 힘내요',night:'오늘 마무리해요'}[slot()]}
-function syncLabel(){if(!token())return'<span class="sync"><i></i>폰에만 저장</span>';if(S.syncErr)return`<span class="sync err"><i></i>${esc(S.syncErr)}</span>`;if(!S.synced)return'<span class="sync"><i></i>동기화 전</span>';const m=Math.round((Date.now()-new Date(S.synced))/6e4);return`<span class="sync ok"><i></i>${m<1?'방금':m<60?m+'분 전':Math.round(m/60)+'시간 전'} 동기화</span>`}
+function syncLabel(){if(!token())return'<span class="sync"><i></i>폰에만 저장</span>';const pn=pendingN();if(pn&&!flushing)return`<span class="sync err"><i></i>전송 대기 ${pn}${S.syncErr?' · '+esc(S.syncErr):''}</span>`;if(S.syncErr)return`<span class="sync err"><i></i>${esc(S.syncErr)}</span>`;if(!S.synced)return'<span class="sync"><i></i>동기화 전</span>';const m=Math.round((Date.now()-new Date(S.synced))/6e4);return`<span class="sync ok"><i></i>${m<1?'방금':m<60?m+'분 전':Math.round(m/60)+'시간 전'} 동기화</span>`}
 function fmtDelta(v,unit='kg'){const s=Math.round(v*10)/10;return(s>0?'+':'')+s+unit}
 function monthCount(k){const m=ymd().slice(0,7);return Object.entries(S.daily).filter(([d,v])=>d.startsWith(m)&&v[k]).length}
 
@@ -573,7 +610,7 @@ async function saveMemo(){
   const tx=$('#memo-tx')?.value.trim();if(!tx)return;
   const n=new Date();const id=`${n.getFullYear()}${pad(n.getMonth()+1)}${pad(n.getDate())}-${pad(n.getHours())}${pad(n.getMinutes())}${pad(n.getSeconds())}-${Math.random().toString(36).slice(2,6)}`;
   S.memoQ.push({id,text:tx,at:n.toISOString()});save('memoQ');closeSheet();render();
-  if(token()){try{await flushMemos();toast('메모 전달 완료');render()}catch(e){toast('폰에 저장했어요 · 나중에 다시 보낼게요')}}else toast('폰에 저장했어요');
+  if(token()){try{await flushAll();toast('메모 전달 완료')}catch(e){toast('폰에 보관 중 · 연결되면 다시 보낼게요')}render()}else toast('폰에 저장했어요');
 }
 function taskSheet(id,kind){
   const t=allItems().find(x=>x.id===id&&x.kind===kind);if(!t)return;
@@ -584,11 +621,9 @@ function taskSheet(id,kind){
   ${canDone?`<button class="btn" data-act="task-done" data-id="${esc(id)}">완료 처리</button>`:''}`);
 }
 async function taskDone(id){
-  try{
-    const r=await getJson('tasks.json');const t=r.data.tasks.find(x=>x.id===id);if(!t)throw new Error('없음');
-    t.lv='done';t.doneAt=ymd();r.data.updated=new Date().toISOString();
-    await putJson('tasks.json',r.data,r.sha,`app: ${id} 완료`);S.tasks=r.data;save('tasks');closeSheet();toast('완료 처리했어요');render();
-  }catch(e){toast('완료 처리 실패: '+(e.status||e.message))}
+  if(!S.doneQ.find(q=>q.id===id)){S.doneQ.push({id,at:ymd()});save('doneQ')}
+  applyDoneQ();save('tasks');closeSheet();render();
+  try{await flushAll();toast('완료 처리했어요')}catch(e){toast('폰에 보관 중 · 연결되면 반영돼요')}render();
 }
 function settingsSheet(){
   const has=!!token();
@@ -608,17 +643,18 @@ function backup(){
 
 
 /* ============ 화면: 로또 ============ */
-const p2=n=>String(n).padStart(2,'0');
+const p2=n=>String(Math.trunc(+n)||0).padStart(2,'0');
 const ballC=n=>n<=10?'y':n<=20?'b':n<=30?'r':n<=40?'k':'g';
-const won=n=>Number(n).toLocaleString();
-function ltLeft(){const c=S.lotto?.current;if(!c)return 0;const d=ltDone(c);let n=0;c.sheets.forEach((s,si)=>{if(s.kind==='new')s.rows.forEach((r,ri)=>{if(!d[si+'-'+ri])n++})});return n}
+const won=n=>(Number(n)||0).toLocaleString();
+function ltLeft(){const c=S.lotto?.current;if(!c)return 0;const d=ltDone(c);let n=0;c.sheets.forEach((s,si)=>{if(s.kind==='new')s.rows.forEach((r,ri)=>{if(!d[mkK(si,ri,r)])n++})});return n}
+const mkK=(si,ri,r)=>si+'-'+ri+'-'+[...r].sort((a,b)=>a-b).join('.');
 function ltDone(c){return S.ltMk.r===c.round?(S.ltMk.d||{}):{}}
 function ltSet(c,k,v){if(S.ltMk.r!==c.round)S.ltMk={r:c.round,d:{}};if(v)S.ltMk.d[k]=1;else delete S.ltMk.d[k];save('ltMk')}
 function ltDet(key,title,body,def){const o=S.ltOpen[key]??def;return `<details class="lt-det" data-open="${key}"${o?' open':''}><summary><span>${title}</span><span class="chev">›</span></summary>${body}</details>`}
 /* 마킹 집중 화면: 화면 탭 = 칠함 → 다음 미완료 */
 let LF=null;
-function lfList(c){const out=[];let no=0;c.sheets.forEach((s,si)=>{if(s.kind!=='new')return;no++;s.rows.forEach((r,ri)=>out.push({k:si+'-'+ri,nums:r,no,slot:'ABCDE'[ri],t:s.t,si}))});return out}
-let WL=null;const wake=on=>{try{if(on&&!WL&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>WL=w).catch(()=>{});else if(!on&&WL){WL.release();WL=null}}catch(e){}};
+function lfList(c){const out=[];let no=0;c.sheets.forEach((s,si)=>{if(s.kind!=='new')return;no++;s.rows.forEach((r,ri)=>out.push({k:mkK(si,ri,r),nums:r,no,slot:'ABCDE'[ri],t:s.t,si}))});return out}
+let WL=null;const wake=on=>{try{if(on&&!WL&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(!LF){w.release();return}WL=w;w.addEventListener('release',()=>{if(WL===w)WL=null})}).catch(()=>{});else if(!on&&WL){WL.release();WL=null}}catch(e){}};
 function lfStart(){wake(true);const c=S.lotto.current,list=lfList(c),d=ltDone(c);let i=list.findIndex(x=>!d[x.k]);LF={list,i:i<0?0:i,done:i<0};lfRender()}
 function lfNext(){const c=S.lotto.current,d=ltDone(c),L=LF.list;for(let n=1;n<=L.length;n++){const j=(LF.i+n)%L.length;if(!d[L[j].k]){LF.i=j;return true}}return false}
 function lfRender(){
@@ -651,13 +687,15 @@ function lfAct(act,a){
   else if(act==='lf-go'){LF.i=LF.list.findIndex(x=>x.k===a.dataset.k);lfRender()}
 }
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.open;if(k){S.ltOpen[k]=e.target.open;save('ltOpen')}},true);
-function ltNudge(){const L=S.lotto;if(!L)return'';const dw=new Date().getDay(),left=ltLeft(),r=L.reviews?.[0];
-  if(L.current&&left&&(dw===5||dw===6))return `<button class="card" data-tab-go="lotto" style="display:flex;width:100%;text-align:left;align-items:center;gap:12px"><span style="font-size:24px">🎱</span><span style="flex:1"><b>${L.current.round}회 마킹 남은 ${left}칸</b><div class="muted">${dw===6?'오늘 추첨 · 20시 전 마감':'내일 추첨'}</div></span><span class="muted">›</span></button>`;
+function kstNow(){const d=new Date(Date.now()+9*3600e3);return{day:d.getUTCDay(),h:d.getUTCHours(),ymd:d.toISOString().slice(0,10)}}
+function ltNudge(){const L=S.lotto;if(!L)return'';const K=kstNow(),dw=K.day,left=ltLeft(),r=L.reviews?.[0];
+  const closed=L.current?.date&&(K.ymd>L.current.date||(K.ymd===L.current.date&&K.h>=20));
+  if(L.current&&left&&!closed&&(dw===5||dw===6))return `<button class="card" data-tab-go="lotto" style="display:flex;width:100%;text-align:left;align-items:center;gap:12px"><span style="font-size:24px">🎱</span><span style="flex:1"><b>${L.current.round}회 마킹 남은 ${left}칸</b><div class="muted">${dw===6?'오늘 추첨 · 20시 전 마감':'내일 추첨'}</div></span><span class="muted">›</span></button>`;
   if(r&&!S.ltSeen[r.round]&&r.date&&daysBetween(r.date,ymd())<=3)return `<button class="card" data-tab-go="lotto" style="display:flex;width:100%;text-align:left;align-items:center;gap:12px"><span style="font-size:24px">🎱</span><span style="flex:1"><b>${r.round}회 결과 나왔어요</b><div class="muted">로또 탭에서 열기</div></span><span class="muted">›</span></button>`;
   return''}
 function viewLotto(){
   const L=S.lotto;
-  const head=`<header class="top"><div><div class="sub">고정15 + 계산식15</div><h1>로또</h1></div><button class="icon-btn" data-act="settings" aria-label="설정">${GEAR}</button></header>`;
+  const head=`<header class="top"><div><div class="sub">${esc(S.lotto?.current?.label||'이번 회차')}</div><h1>로또</h1></div><button class="icon-btn" data-act="settings" aria-label="설정">${GEAR}</button></header>`;
   if(!L)return head+`<div class="card"><div class="empty">${token()?'로또 기록을 아직 못 받았어요. ⚙️ → 지금 동기화':'⚙️에서 토큰을 연결하면 보여요'}</div></div>`;
   let h=head;const c=L.current;
   if(c){
@@ -666,10 +704,10 @@ function viewLotto(){
     const left=ltLeft(),total=nw.reduce((n,s)=>n+s.rows.length,0),dt=c.date?new Date(c.date+'T00:00:00'):null;
     const nos={};let no=0;c.sheets.forEach((s,si)=>{if(s.kind==='new')nos[si]=++no});
     const sheet=(s,si)=>{const kind=s.kind;const lbl=kind==='new'?`새 용지 ${nos[si]}`:kind==='reuse'?'재사용 용지':'온라인';
-      const rows=s.rows.map((r,ri)=>{const k=si+'-'+ri,on=!!d[k];const nums=`<span class="nums">${r.map(n=>`<span>${p2(n)}</span>`).join('')}</span>`;
+      const rows=s.rows.map((r,ri)=>{const k=mkK(si,ri,r),on=!!d[k];const nums=`<span class="nums">${r.map(n=>`<span>${p2(n)}</span>`).join('')}</span>`;
         return kind==='new'?`<button class="lt-row ${on?'on':''}" data-act="lt-mk" data-k="${k}"><span class="k">${'ABCDE'[ri]}</span>${nums}<span class="lt-ck"></span></button>`
           :`<div class="lt-row"><span class="k">${'ABCDE'[ri]}</span>${nums}${kind==='online'?`<button class="muted" data-act="lt-copy" data-t="${r.map(p2).join(' ')}">복사</button>`:''}</div>`}).join('');
-      const all=kind==='online'?`<button class="muted" data-act="lt-copy" data-t="${s.rows.map(r=>r.map(p2).join(' ')).join('\n')}">${s.rows.length}줄 복사</button>`:`<span>${kind==='new'?`${s.rows.filter((_,ri)=>d[si+'-'+ri]).length}/`:''}${s.rows.length}게임</span>`;
+      const all=kind==='online'?`<button class="muted" data-act="lt-copy" data-t="${s.rows.map(r=>r.map(p2).join(' ')).join('\n')}">${s.rows.length}줄 복사</button>`:`<span>${kind==='new'?`${s.rows.filter((r,ri)=>d[mkK(si,ri,r)]).length}/`:''}${s.rows.length}게임</span>`;
       return `<div class="lt-sheet"><h4><span>${lbl} · ${esc(s.t)}</span>${all}</h4>${rows}</div>`};
     const fixN=re.reduce((n,s)=>n+s.rows.length,0)+on.reduce((n,s)=>n+s.rows.length,0);
     h+=`<div class="card"><h3>${c.round}회 마킹 <span class="muted">${dt?`${dt.getMonth()+1}/${dt.getDate()}(${WD[dt.getDay()]}) 추첨`:''}</span></h3>
@@ -695,14 +733,15 @@ function viewLotto(){
       </div>`;
     }
     const T=L.total,tp=T.win-T.cost,P=L.prior;
-    if(P){const all=tp+(P.wins||0)-P.cost;
+    if(!seen)h+=`<div class="card"><h3>전체 손익</h3><div class="muted">${r.round}회 결과를 열면 같이 보여요</div></div>`;
+    else if(P){const all=tp+(P.wins||0)-P.cost;
       h+=`<div class="card"><h3>전체 손익 <span class="muted">약 ${Math.round(P.weeks/52)}년</span></h3>
         <div style="font-size:28px;font-weight:900;letter-spacing:-.5px;color:${all>=0?'var(--mint-d)':'var(--red)'}">${all>=0?'+':''}${won(all)}원</div>
-        <div class="lt-hist"><span>기록 전 구매 <span class="muted">(추정 주 ${won(P.perWeek)}원 × ${P.weeks}주)</span></span><span>−${won(P.cost)}</span></div>
+        <div class="lt-hist"><span>기록 전 구매 <span class="muted">(추정 ${won(P.perWeek)}원 × ${P.weeks}주)</span></span><span>−${won(P.cost)}</span></div>
         ${P.wins?`<div class="lt-hist"><span>기록 전 당첨</span><span>+${won(P.wins)}</span></div>`:''}
-        <div class="lt-hist"><span>기록 ${T.rounds}회 <span class="muted">(1241회~)</span></span><span>${tp>=0?'+':''}${won(tp)}</span></div>
-        <div class="muted" style="margin-top:6px">${P.offset?'기록 전 당첨금은 15,000원 넘게 산 주의 추가 구매와 상쇄로 봄 · ':''}기록 전 금액은 추정</div></div>`}
-    h+=`<div class="card"><h3>회차별 <span class="muted">${T.rounds}회 누적 ${tp>=0?'+':''}${won(tp)}원</span></h3>
+        <div class="lt-hist"><span>기록 ${T.rounds}회 <span class="muted">(${R.at(-1).round}회~)</span></span><span>${tp>=0?'+':''}${won(tp)}</span></div>
+        <div class="muted" style="margin-top:6px">${P.label?esc(P.label)+' · ':''}기록 전 금액은 추정</div></div>`}
+    h+=`<div class="card"><h3>회차별 <span class="muted">${seen?`${T.rounds}회 누적 ${tp>=0?'+':''}${won(tp)}원`:''}</span></h3>
       ${R.map((x,i)=>{const p=x.win-x.cost,hide=i===0&&!seen;return`<div class="lt-hist"><span>${x.round}회</span><span class="muted">${hide?'결과 가림':`${Object.keys(x.ranks).length?Object.entries(x.ranks).map(([k,v])=>`${k}등${v>1?'×'+v:''}`).join(' '):'—'} · ${p>=0?'+':''}${won(p)}`}</span></div>`}).join('')}
       <div class="muted" style="margin-top:8px">당첨금은 세후 · 구매 ${won(T.cost)}원 / 당첨 ${won(T.win)}원 · ${esc(L.built)} 기준</div></div>`;
   }
@@ -714,8 +753,9 @@ function viewLotto(){
 /* ============ 당겨서 새로고침: 새 코드 + 새 데이터 (토큰은 그대로) ============ */
 (()=>{const ind=document.createElement('div');ind.className='ptr';ind.textContent='↓ 당겨서 새로고침';document.body.appendChild(ind);
   let y0=null,dy=0;const busy=()=>$('#study')||$('#scrim')||$('#ltf');
-  addEventListener('touchstart',e=>{y0=(window.scrollY<=0&&!busy())?e.touches[0].clientY:null;dy=0},{passive:true});
-  addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){const t=Math.min(dy/2,70)-60;ind.style.transform=`translate(-50%,${t}px)`;ind.textContent=dy>110?'놓으면 새로고침':'↓ 당겨서 새로고침'}},{passive:true});
+  let x0=0;addEventListener('touchstart',e=>{y0=(e.touches.length===1&&window.scrollY<=0&&!busy())?e.touches[0].clientY:null;x0=e.touches[0].clientX;dy=0},{passive:true});
+  addEventListener('touchcancel',()=>{y0=null;ind.style.transform='translate(-50%,-60px)'},{passive:true});
+  addEventListener('touchmove',e=>{if(y0==null)return;if(e.touches.length>1||Math.abs(e.touches[0].clientX-x0)>Math.abs(e.touches[0].clientY-y0)){y0=null;ind.style.transform='translate(-50%,-60px)';return}dy=e.touches[0].clientY-y0;if(dy>0){const t=Math.min(dy/2,70)-60;ind.style.transform=`translate(-50%,${t}px)`;ind.textContent=dy>110?'놓으면 새로고침':'↓ 당겨서 새로고침'}},{passive:true});
   addEventListener('touchend',()=>{if(y0==null)return;if(dy>110){ind.textContent='새로고침 중…';ind.style.transform='translate(-50%,10px)';setTimeout(()=>location.reload(),150)}else ind.style.transform='translate(-50%,-60px)';y0=null},{passive:true});
 })();
 
@@ -727,12 +767,12 @@ function render(){
   $$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
   const urg=urgentItems().length;const bt=$('#bdg-today');bt.hidden=!urg;bt.textContent=urg;
   const memoN=(S.inbox||[]).length+S.memoQ.length;const bk=$('#bdg-tasks');bk.hidden=true;
-  const lb=$('#bdg-lotto'),lr=ltLeft();lb.hidden=!lr||S.tab==='lotto'||new Date().getDay()<5;lb.textContent=lr;
+  const lb=$('#bdg-lotto'),lr=ltLeft();lb.hidden=!lr||S.tab==='lotto'||kstNow().day<5;lb.textContent=lr;
   const{due,fresh}=dueList('all');const bc=$('#bdg-cards');bc.hidden=!(due.length+fresh.length)||S.tab==='cards';bc.textContent=due.length+fresh.length;
   if(focusId){const el=document.getElementById(focusId);if(el){el.focus();try{el.setSelectionRange(sel,sel)}catch(e){}}}
   window.scrollTo(0,y);
 }
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
   const tb=e.target.closest('[data-tab]');if(tb&&tb.closest('nav')){S.tab=tb.dataset.tab;ls.set('hub-tab',S.tab);window.scrollTo(0,0);render();return}
   const go=e.target.closest('[data-tab-go]');if(go){S.tab=go.dataset.tabGo;ls.set('hub-tab',S.tab);window.scrollTo(0,0);render();return}
   const sg=e.target.closest('[data-seg]');if(sg){S.taskSeg=sg.dataset.seg;render();return}
@@ -747,10 +787,10 @@ document.addEventListener('click',e=>{
   else if(act==='no'){ST.audio=false;speechSynthesis?.cancel();markNo()}
   else if(act==='audio'){ST.audio=!ST.audio;if(ST.audio)speakLoop();else{speechSynthesis.cancel();renderStudy()}}
   else if(act==='gym'){setDaily(today,{gym:!(S.daily[today]||{}).gym});render();if(S.daily[today].gym)toast('운동 기록 💪')}
-  else if(act==='drink'){const v=(S.daily[today]||{}).drink;setDaily(today,{drink:v===true?false:true});render()}
+  else if(act==='drink'){const v=(S.daily[today]||{}).drink;setDaily(today,{drink:v===false?true:false});render()}
   else if(act==='settings')settingsSheet();
   else if(act==='sync'){closeSheet();toast('동기화 중…');syncAll()}
-  else if(act==='tok-save'){const v=$('#tok').value.trim();if(!/^(github_pat_|ghp_)/.test(v)){toast('github_pat_ 으로 시작하는 토큰을 넣어 주세요');return}ls.set('hub-token',v);closeSheet();toast('연결 중…');syncAll()}
+  else if(act==='tok-save'){const v=$('#tok').value.trim();if(!/^(github_pat_|ghp_)/.test(v)){toast('github_pat_ 으로 시작하는 토큰을 넣어 주세요');return}closeSheet();toast('토큰 확인 중…');const old=token();ls.set('hub-token',v);try{const r=await gh('tasks.json');if(!r)throw Object.assign(new Error(),{status:404});toast('연결됐어요');syncAll()}catch(e){ls.set('hub-token',old);toast('연결 실패: '+errLabel(e)+(old?' · 기존 토큰 유지':''));render()}}
   else if(act==='tok-del'){ls.set('hub-token','');closeSheet();S.syncErr='';render()}
   else if(act==='lt-mk'){const c=S.lotto.current,k=a.dataset.k;ltSet(c,k,!ltDone(c)[k]);render()}
   else if(act.startsWith('lf-'))lfAct(act,a);
@@ -765,22 +805,26 @@ document.addEventListener('click',e=>{
   else if(act==='ib-save')saveInbody();
 });
 $('#fab').addEventListener('click',memoSheet);
-document.addEventListener('input',e=>{if(e.target.id==='dictq'){S.dictQ=e.target.value;render()}});
-document.addEventListener('change',e=>{if(e.target.id==='steps'){const v=parseInt(e.target.value.replace(/\D/g,''),10);setDaily(ymd(),{steps:isNaN(v)?null:v});render();if(v>=10000)toast('만보 달성 👟')}});
+document.addEventListener('input',e=>{if(e.target.id==='dictq'){S.dictQ=e.target.value;if(!e.isComposing)render()}});
+document.addEventListener('compositionend',e=>{if(e.target.id==='dictq'){S.dictQ=e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='steps'){const raw=e.target.value.replace(/[,\s]/g,'');if(raw===''){setDaily(ymd(),{steps:null});render();return}if(!/^\d+$/.test(raw)){toast('걸음 수는 숫자만 넣어 주세요');render();return}const v=+raw;setDaily(ymd(),{steps:v});render();if(v>=10000)toast('만보 달성 👟')}});
 document.addEventListener('keydown',e=>{if(!ST)return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();tapCard()}else if(e.key==='ArrowLeft')answer(false);else if(e.key==='Escape'){ST=null;renderStudy()}});
 async function saveInbody(){
-  const r={date:$('#ib-date').value,weight:+$('#ib-w').value,muscle:+$('#ib-m').value,fatPct:+$('#ib-f').value};
-  if(!r.date||!r.weight){toast('측정일과 체중은 꼭 넣어 주세요');return}
-  if(r.fatPct)r.fatKg=Math.round(r.weight*r.fatPct)/100;
-  S.inbody=S.inbody||{records:[]};S.inbody.records=S.inbody.records.filter(x=>x.date!==r.date).concat(r).sort((a,b)=>a.date.localeCompare(b.date));save('inbody');render();
-  if(token()){try{const g=await getJson('health/inbody.json');const d=g.data||{records:[]};d.records=d.records.filter(x=>x.date!==r.date).concat(r).sort((a,b)=>a.date.localeCompare(b.date));await putJson('health/inbody.json',d,g.sha,'app: 인바디 '+r.date);toast('저장했어요')}catch(e){toast('폰에 저장 · 전송 실패')}}else toast('폰에 저장했어요');
+  const num=id=>{const v=$(id).value.trim();if(v==='')return undefined;const n=Number(v);return Number.isFinite(n)&&n>0?n:NaN};
+  const date=$('#ib-date').value,f={weight:num('#ib-w'),muscle:num('#ib-m'),fatPct:num('#ib-f')};
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!f.weight){toast('측정일과 체중은 꼭 넣어 주세요');return}
+  if(Object.values(f).some(v=>Number.isNaN(v))){toast('숫자를 확인해 주세요');return}
+  Object.keys(f).forEach(k=>f[k]===undefined&&delete f[k]);
+  const q={date,f};S.ibQ.push(q);save('ibQ');applyIbQ();save('inbody');render();
+  if(token()){try{await flushAll();toast('저장했어요')}catch(e){toast('폰에 보관 중 · 연결되면 다시 보낼게요')}render()}else toast('폰에 저장했어요');
 }
 
 function loadCards(j){if(j&&j.cards)S.cards=j.cards.map((c,i)=>({...c,ord:i}))}
 /* ============ 시작 ============ */
 (async function init(){
-  render();
   loadCards(ls.get('hub-cards',null));
+  render();
+  let lastDay=ymd();setInterval(()=>{if(ymd()!==lastDay){lastDay=ymd();render()}},30000);
   if(token())syncAll(true);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){render();if(token()&&(!S.synced||Date.now()-new Date(S.synced)>120000))syncAll(true)}});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
