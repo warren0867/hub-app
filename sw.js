@@ -1,5 +1,5 @@
 // 앱 껍데기만 캐시. GitHub API(데이터)는 항상 네트워크.
-const P='hub-shell-',V=P+'v9';
+const P='hub-shell-',V=P+'v10';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 // 이 앱의 예전 캐시만 지운다(같은 주소의 다른 앱 캐시는 건드리지 않음)
