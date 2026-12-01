@@ -567,7 +567,7 @@ function viewToday(){
 function weekCard(){
   const t=ymd(),dow=(new Date().getDay()+6)%7,mon=addDays(t,-dow);let gym=0,stepsSum=0,stepsN=0,cards=0;
   const cols=[...Array(7)].map((_,i)=>{const d=addDays(mon,i),v=S.daily[d]||{},n=S.log[d]?.n||0,fut=d>t;if(v.gym)gym++;if(v.steps!=null&&v.steps!==''){stepsSum+=+v.steps;stepsN++}cards+=n;
-    return `<div class="wk ${d===t?'today':''} ${fut?'fut':''}"><span class="dl">${'월화수목금토일'[i]}</span><span class="g ${v.gym?'on':''}">${v.gym?'💪':'·'}</span><span class="st">${v.steps!=null&&v.steps!==''?(v.steps>=10000?'<b>1만+</b>':(v.steps/1000).toFixed(1)+'k'):'–'}</span><span class="cd">${n?n+'장':''}</span></div>`}).join('');
+    return `<div class="wk ${d===t?'today':''} ${fut?'fut':''}"><span class="dl">${'월화수목금토일'[i]}</span><span class="g ${v.gym?'on':''}">${v.gym?'💪':'·'}</span><span class="st">${v.steps!=null&&v.steps!==''?(v.steps>=10000?'<b>1만+</b>':+v.steps===0?'0':(v.steps/1000).toFixed(1)+'k'):'–'}</span><span class="cd">${n?n+'장':''}</span></div>`}).join('');
   return `<div class="card"><h3>이번 주 <span class="muted">운동 ${gym}일 · 평균 ${stepsN?Math.round(stepsSum/stepsN).toLocaleString():'–'}보 · 카드 ${cards}장</span></h3><div class="week">${cols}</div></div>`;
 }
 function wordOfDay(){if(!S.cards.length)return null;const t=ymd();
@@ -820,7 +820,7 @@ function viewLotto(){
       const prof=r.win-r.cost;
       h+=`<div class="card"><h3>${r.round}회 복기 <span class="muted">${esc(r.date||'')}</span></h3>
         <div class="lt-balls">${r.n.map(n=>`<span class="lt-ball ${ballC(n)}">${n}</span>`).join('')}<span class="muted">+</span><span class="lt-ball ${ballC(r.b)}">${r.b}</span></div>
-        <div style="margin:12px 0 4px;font-size:15px"><b>${Object.keys(r.ranks).length?Object.entries(r.ranks).map(([k,v])=>`${k}등 ${v}장`).join(' · '):'당첨 없음'}</b> <span class="muted">구매 ${won(r.cost)} · 당첨 ${won(r.win)} · <span style="color:${prof>=0?'var(--mint-d)':'var(--red)'}">${prof>=0?'+':''}${won(prof)}원</span></span></div>
+        <div style="margin:12px 0 4px;font-size:15px"><b>${Object.keys(r.ranks).length?Object.entries(r.ranks).map(([k,v])=>`${k}등 ${v}장`).join(' · '):'당첨 없음'}</b>${r.pending?` <span class="muted">(지급액 발표 전 ${r.pending}장 · 0원으로 계산 중)</span>`:''} <span class="muted">구매 ${won(r.cost)} · 당첨 ${won(r.win)} · <span style="color:${prof>=0?'var(--mint-d)':'var(--red)'}">${prof>=0?'+':''}${won(prof)}원</span></span></div>
         ${r.groups.map((g,gi)=>`<details data-open="r${r.round}-${gi}"${S.ltOpen['r'+r.round+'-'+gi]?' open':''}><summary class="lt-hist"><span>${esc(g.t)} <span class="muted">${g.l.length}줄</span></span><span class="muted">최고 ${g.best}개 ›</span></summary>${g.l.map(([line,m,rk])=>`<div class="lt-line"><span>${line.map(n=>hits.has(n)?`<b class="h">${p2(n)}</b>`:p2(n)).join(' ')}</span><span class="m ${rk?'w':''}">${m}개${rk?` · ${rk}등`:''}</span></div>`).join('')}</details>`).join('')}
       </div>`;
     }
@@ -982,7 +982,7 @@ function loadCards(j){if(j&&j.cards){S.cards=j.cards.map((c,i)=>({...c,ord:i}));
   render();
   let lastDay=ymd();setInterval(()=>{if(ymd()!==lastDay){lastDay=ymd();render()}},30000);
   if(token())syncAll(true);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){render();if(token()&&(!S.synced||Date.now()-new Date(S.synced)>120000))syncAll(true)}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){S.forceNight=false;render();if(token()&&(!S.synced||Date.now()-new Date(S.synced)>120000))syncAll(true)}});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
