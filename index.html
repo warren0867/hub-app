@@ -199,6 +199,30 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 .lf-end{gap:12px;cursor:default;text-align:center}
 .lf-bot{display:flex;gap:10px;padding:10px 16px 14px}
 .ghost2{flex:1;padding:13px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-weight:800;font-size:14px;color:var(--ink2)}.ghost2:disabled{opacity:.4}
+.now{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:18px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.now .k{font-size:12px;font-weight:800;color:var(--ink3);letter-spacing:.04em}
+.now .t{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.now .d{font-size:13px;color:var(--ink2);margin-bottom:6px}
+.now .btn{margin-top:6px}
+.link{align-self:center;padding:8px 10px;font-size:13px;font-weight:700;color:var(--ink2)}
+.nowtask{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.now .k+.nowtask{border-top:0}
+.nowtask .tx{flex:1;text-align:left;font-size:16px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35}
+.nowtask .done{flex:none;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);color:var(--ink2);font-weight:800;font-size:13px}.nowtask .done:active{background:var(--mint-s);color:var(--mint-d)}
+.red{color:var(--red);font-weight:800}
+.stepin{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;margin:6px 0}
+.stepin input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:22px;font-weight:800;text-align:right;background:var(--soft);outline:none}
+.stepin input:focus{border-color:var(--mint)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair button{padding:13px;border-radius:12px;background:var(--soft);font-weight:800;color:var(--ink2)}
+.pair button.sel{background:var(--mint);color:#fff}
+.seg2{display:flex;gap:6px}.seg2 button{padding:6px 12px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:700;color:var(--ink2)}.seg2 button.on{background:var(--ink);color:var(--bg)}
+.doneline{display:flex;flex-wrap:wrap;gap:6px 14px;padding:4px 4px 12px;font-size:13px;color:var(--ink2);font-weight:600}
+.doneline button{font-size:13px;font-weight:600;color:var(--ink2)}.doneline u{color:var(--ink3);margin-left:4px;text-underline-offset:2px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.quick button{padding:9px 14px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);font-size:13px;font-weight:700;color:var(--ink2)}
+.nudge{display:flex;width:100%;text-align:left;align-items:center;gap:12px}
+.card.quiet{box-shadow:none;background:transparent;border:1px solid var(--line)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -456,6 +480,7 @@ async function speakLoop(){
 
 /* ============ 화면: 오늘 ============ */
 function slot(){
+  if(S.forceNight)return'night';
   const h=new Date().getHours();
   if(h>=5&&h<9)return'commute';if(h>=9&&h<12)return'gym';if(h>=12&&h<14)return'lunch';if(h>=14&&h<20)return'work';return'night';
 }
@@ -463,44 +488,52 @@ function viewToday(){
   const d=new Date(),today=ymd(),dd=S.daily[today]||{};
   const urg=urgentItems();
   const{due,fresh}=dueList('all');const cardN=due.length+fresh.length;
-  const sl=slot();let hero='';
-  const studied=S.log[today]?.n||0;
-  if(sl==='commute'||(sl==='work'&&cardN&&!studied)){
-    hero=`<div class="hero"><div class="k">${sl==='commute'?'출근길':'짬 날 때'} · 학습카드</div><div class="t">${cardN?`오늘 카드 ${cardN}장 대기`:'오늘 카드 끝!'}</div><div class="d">복습 ${due.length} · 새 카드 ${fresh.length}${studied?` · 오늘 ${studied}장 봄`:''}</div>${cardN?`<button class="go" data-act="study" data-deck="all">10장 시작 →</button> <button class="go" data-act="study-audio">🔊 듣기</button>`:''}</div>`;
+  let sl=slot();const studied=S.log[today]?.n||0;
+  if(sl==='gym'&&dd.gym)sl='work';                     // 운동 기록했으면 할 일로
+  if(sl==='commute'&&!cardN)sl='work';
+  // 밤: 자정 직후(0~3시)는 어제 기록이 기본
+  const h=d.getHours(),nightDay=S.nightDay||(h<3?addDays(today,-1):today),nd=S.daily[nightDay]||{};
+  let main='';
+  if(sl==='commute'){
+    main=`<div class="now"><div class="k">출근길 복습</div><div class="t">카드 ${cardN}장</div><div class="d">복습 ${due.length} · 새 카드 ${fresh.length}${studied?` · 오늘 ${studied}장 봄`:''}</div>
+      <button class="btn" data-act="study-audio">▶ 복습 듣기</button><button class="link" data-act="study" data-deck="all">직접 넘기기</button></div>`;
   }else if(sl==='gym'){
-    hero=`<div class="hero gym"><div class="k">헬스 끝났나요?</div><div class="t">${dd.gym?'오늘 운동 완료 💪':'운동했으면 한 번 탭'}</div><div class="d">이번 달 ${monthCount('gym')}일 운동</div>${dd.gym?'':`<button class="go" data-act="gym">운동했음 ✓</button>`}</div>`;
-  }else if(sl==='lunch'){
-    const b=S.board;
-    hero=`<div class="hero lunch"><div class="k">점심 체크</div><div class="t">${esc(b?.headline?b.headline.split('.')[0]:'오늘 현황')}</div><div class="d">긴급 ${urg.length} · 오늘 ${allItems().filter(t=>t.lv==='today').length} · 대기 ${allItems().filter(t=>t.lv==='wait').length}${cardN?` · 카드 ${cardN}장`:''}</div><button class="go" data-tab-go="tasks">할일 보기 →</button></div>`;
-  }else if(sl==='work'){
-    const top=allItems().find(t=>t.lv==='today'||t.lv==='doing');
-    hero=`<div class="hero"><div class="k">오후 집중</div><div class="t">${esc(top?top.text:'오늘 할 일 확인')}</div><div class="d">${top?esc(top.project||''):''}</div><button class="go" data-tab-go="tasks">할일 전체 →</button></div>`;
+    main=`<div class="now"><div class="k">헬스 끝났나요?</div><div class="t">이번 달 ${monthCount('gym')}일 운동</div><button class="btn" data-act="gym">오늘 운동했음</button></div>`;
+  }else if(sl==='night'){
+    const isY=nightDay!==today;
+    main=`<div class="now"><div class="k">오늘 마무리</div>${h<3?`<div class="seg2"><button class="${isY?'on':''}" data-act="nightday" data-d="${addDays(today,-1)}">어제 ${Number(addDays(today,-1).slice(8))}일</button><button class="${!isY?'on':''}" data-act="nightday" data-d="${today}">오늘</button></div>`:''}
+      <label class="stepin">걸음 수 <input id="steps" data-day="${nightDay}" inputmode="numeric" pattern="[0-9]*" placeholder="입력" value="${Number.isFinite(+nd.steps)&&nd.steps!==null&&nd.steps!==''?+nd.steps:''}"> 보</label>
+      <div class="pair"><button class="${nd.drink===false?'sel':''}" data-act="drink-set" data-v="0" data-day="${nightDay}">안 마심</button><button class="${nd.drink===true?'sel':''}" data-act="drink-set" data-v="1" data-day="${nightDay}">마심</button></div>
+      ${cardN?`<button class="link" data-act="study" data-deck="all">카드 ${cardN}장 남음 · 보기</button>`:''}</div>`;
   }else{
-    hero=`<div class="hero night"><div class="k">오늘 마무리</div><div class="t">${dd.steps?`${Number(dd.steps).toLocaleString()}보 기록됨`:'만보 몇 보 걸었나요?'}</div><div class="d">아래에 걸음 수 · 음주 여부만 남기면 끝${cardN?` · 카드 ${cardN}장 남음`:''}</div></div>`;
+    const items=allItems().filter(t=>['urgent','today','doing'].includes(t.lv));
+    main=`<div class="now"><div class="k">${sl==='lunch'?'점심 · ':''}지금 할 일</div>
+      ${items.length?items.slice(0,3).map(t=>`<div class="nowtask"><button class="tx" data-id="${esc(t.id)}" data-kind="${t.kind}" data-act="open-task">${t.lv==='urgent'?'<span class="red">긴급</span> ':''}${esc(t.text)}${t.due?` <span class="muted">${esc(dueLabel(t.due))}</span>`:''}</button>${t.kind==='task'&&token()?`<button class="done" data-act="task-done" data-id="${esc(t.id)}" aria-label="완료">완료</button>`:''}</div>`).join(''):'<div class="t">급한 일 없음</div>'}
+      <button class="link" data-tab-go="tasks">전체 ${allItems().length}건 보기 →</button></div>`;
   }
-  const focus=allItems().filter(t=>['urgent','today','doing'].includes(t.lv)).slice(0,5);
-  const waitStale=allItems().filter(t=>t.lv==='wait'&&t.since&&daysBetween(t.since,ymd())>=14);
-  const ib=S.inbody?.records||[];const last=ib[ib.length-1],prev=ib[ib.length-2];
-  return `<header class="top"><div><div class="sub">${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</div><h1>${greet()}</h1></div><button class="icon-btn" data-act="settings" aria-label="설정">${GEAR}</button></header>
-  ${urg.length?`<div class="alert"><span>🚨</span><div><b>긴급 ${urg.length}건</b><div class="list">${urg.slice(0,3).map(t=>`<div>· ${esc(t.text)}</div>`).join('')}</div></div></div>`:''}
-  ${hero}
+  // 이미 한 것 한 줄
+  const doneBits=[];
+  if(dd.gym)doneBits.push(`<button data-act="gym-undo">✓ 운동 기록됨 <u>되돌리기</u></button>`);
+  if(dd.steps!=null&&dd.steps!==''&&sl!=='night')doneBits.push(`<span>✓ ${Number(dd.steps).toLocaleString()}보</span>`);
+  if(dd.drink!=null&&sl!=='night')doneBits.push(`<span>✓ ${dd.drink?'마심':'안 마심'}</span>`);
+  if(studied)doneBits.push(`<span>✓ 카드 ${studied}장</span>`);
+  // 지금 슬롯이 아닌 기록은 작게
+  const quick=[];
+  if(!dd.gym&&sl!=='gym')quick.push(`<button data-act="gym">운동했음</button>`);
+  if(sl!=='night'&&(dd.steps==null||dd.steps===''))quick.push(`<button data-act="steps-open">걸음 수</button>`);
+  if(sl!=='commute'&&cardN)quick.push(`<button data-act="study" data-deck="all">카드 ${cardN}장</button>`);
+  const pn=pendingN();
+  return `<header class="top"><div><h1 style="font-size:24px">${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h1><div class="sub">${greet()} · ${syncLabel()}</div></div><button class="icon-btn" data-act="settings" aria-label="설정">${GEAR}</button></header>
+  ${S.syncErr&&pn?`<div class="alert"><span>⚠️</span><div><b>저장 안 된 기록 ${pn}건</b><div class="list"><div>${esc(S.syncErr)} · 연결되면 자동으로 다시 보내요</div></div></div></div>`:''}
+  ${urg.length&&!['lunch','work'].includes(sl)?`<button class="alert" data-tab-go="tasks" style="width:100%;text-align:left"><span>🚨</span><div><b>긴급 ${urg.length}건</b><div class="list">${urg.slice(0,2).map(t=>`<div>· ${esc(t.text)}</div>`).join('')}</div></div></button>`:''}
+  ${main}
   ${ltNudge()}
-  <div class="card"><h3>오늘 체크인 <span class="muted">${syncLabel()}</span></h3>
-    <div class="checkin">
-      <button class="ck ${dd.gym?'on':''}" data-act="gym"><span class="e">🏋️</span><span class="l">운동</span><span class="v">${dd.gym?'했음':'안 함'}</span></button>
-      <label class="ck ${dd.steps?'on':''}"><span class="e">👟</span><span class="l">걸음 수</span><input id="steps" inputmode="numeric" pattern="[0-9]*" placeholder="입력" value="${Number.isFinite(+dd.steps)&&dd.steps!==null&&dd.steps!==''?+dd.steps:''}"></label>
-      <button class="ck drink ${dd.drink?'on':''}" data-act="drink"><span class="e">🍺</span><span class="l">음주</span><span class="v">${dd.drink?'마심':dd.drink===false?'안 마심':'—'}</span></button>
-    </div></div>
-  <div class="card"><h3>지금 할 일 <button data-tab-go="tasks">전체 ${allItems().length} →</button></h3>${focus.length?focus.map(taskRow).join(''):'<div class="empty">급한 일 없음 👍</div>'}
-  ${waitStale.length?`<div class="task"><span class="dot wait"></span><div class="body"><div class="tx">재촉할 때 된 대기 ${waitStale.length}건</div><div class="meta">${Object.entries(waitStale.reduce((m,t)=>{const k=t.who||t.project;m[k]=(m[k]||0)+1;return m},{})).map(([k,n])=>esc(k)+(n>1?' '+n+'건':'')).join(' · ')}</div></div></div>`:''}</div>
-  <div class="stats3">
-    <button class="stat" data-tab-go="cards" style="text-align:left"><div class="n">${cardN}</div><div class="l">카드 대기</div></button>
-    <div class="stat"><div class="n">${streak()}<small style="font-size:13px">일</small></div><div class="l">연속 학습 🔥</div></div>
-    <button class="stat" data-tab-go="health" style="text-align:left"><div class="n">${last?last.weight:'—'}<small style="font-size:13px">kg</small></div><div class="l">${last&&prev?`직전 ${fmtDelta(last.weight-prev.weight)}`:'최근 체중'}</div></button>
-  </div>
-  ${S.board?`<div class="card"><h3>현황판 <span class="muted">${esc(S.board.updated||'')}</span></h3><div style="font-size:14px;word-break:keep-all">${esc(S.board.headline||'')}</div></div>`:''}
+  ${doneBits.length?`<div class="doneline">${doneBits.join('')}</div>`:''}
+  ${quick.length?`<div class="quick">${quick.join('')}</div>`:''}
+  ${S.board?.headline?`<div class="card quiet"><h3>현황판 <span class="muted">${esc(S.board.updated||'')}</span></h3><div style="font-size:14px;word-break:keep-all">${esc(S.board.headline)}</div></div>`:''}
   ${!token()?`<div class="card"><h3>연결 안 됨</h3><div style="font-size:14px;margin-bottom:10px">할일·메모·건강 기록과 학습카드는 비공개 저장소에 있어요. GitHub 토큰을 한 번 넣어 주세요.</div><button class="btn" data-act="settings">연결하기</button></div>`:''}`;
 }
+function dueLabel(due){const n=daysBetween(ymd(),due);return n<0?`${-n}일 지남`:n===0?'오늘까지':`D-${n}`}
 const GEAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 function greet(){return{commute:'출근길이에요',gym:'좋은 오전이에요',lunch:'점심시간이에요',work:'오후도 힘내요',night:'오늘 마무리해요'}[slot()]}
 function syncLabel(){if(!token())return'<span class="sync"><i></i>폰에만 저장</span>';const pn=pendingN();if(pn&&!flushing)return`<span class="sync err"><i></i>전송 대기 ${pn}${S.syncErr?' · '+esc(S.syncErr):''}</span>`;if(S.syncErr)return`<span class="sync err"><i></i>${esc(S.syncErr)}</span>`;if(!S.synced)return'<span class="sync"><i></i>동기화 전</span>';const m=Math.round((Date.now()-new Date(S.synced))/6e4);return`<span class="sync ok"><i></i>${m<1?'방금':m<60?m+'분 전':Math.round(m/60)+'시간 전'} 동기화</span>`}
@@ -543,7 +576,7 @@ function viewCards(){
   <button class="btn" data-act="study" data-deck="all" style="margin-bottom:12px">${due.length+fresh.length?`오늘 카드 시작 · ${due.length+fresh.length}장`:'오늘 몫 끝 · 더 보기'}</button>
   <div class="decks">${decks}</div>
   <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--ink3)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="dictq" placeholder="용어 찾기 (회의 중에 들은 말)" value="${esc(S.dictQ)}" autocomplete="off"></div>
-  ${q?`<div class="card">${shown.length?shown.map(c=>`<button class="dict-item" data-card="${esc(c.id)}"><div class="a">${esc(c.term)} <span class="muted">${esc(c.full!==c.term?c.full:'')}</span></div><div class="b">${esc(c.def)}</div></button>`).join(''):'<div class="empty">없는 용어예요. ＋ 메모로 남기면 Claude가 카드로 추가해요</div>'}</div>`:''}
+  ${q?`<div class="card">${shown.length?shown.map(c=>`<button class="dict-item" data-card="${esc(c.id)}"><div class="a">${esc(c.term)} <span class="muted">${esc(c.full!==c.term?c.full:'')}</span></div><div class="b">${esc(c.def)}</div></button>`).join(''):((S.cardReq||[]).includes(S.dictQ.trim())?`<div class="empty">‘${esc(S.dictQ.trim())}’ 카드 요청했어요 ✓</div>`:`<div class="empty">‘${esc(S.dictQ.trim())}’ 카드가 아직 없어요</div><button class="btn" data-act="card-req" data-w="${esc(S.dictQ.trim())}">‘${esc(S.dictQ.trim())}’ 카드로 만들어 달라고 요청</button>`)}</div>`:''}
   <div class="card"><h3>설정</h3><div class="row"><span style="font-size:14px">하루 새 카드</span><span><button class="chip" data-act="npd" data-v="-5">−5</button> <b id="npd">${newPerDay()}</b>장 <button class="chip" data-act="npd" data-v="5">+5</button></span></div></div>`;
 }
 function cardSheet(id){
@@ -606,6 +639,7 @@ function memoSheet(){
   <button class="btn" data-act="memo-save" style="margin-top:10px">저장</button><div class="muted" style="margin-top:8px;text-align:center">${token()?'저장하면 바로 Claude 쪽으로 전달돼요':'연결 전이라 폰에 저장했다가, 연결되면 보내요'}</div>`);
   setTimeout(()=>$('#memo-tx',s)?.focus(),60);
 }
+function memoId(){const n=new Date();return `${n.getFullYear()}${pad(n.getMonth()+1)}${pad(n.getDate())}-${pad(n.getHours())}${pad(n.getMinutes())}${pad(n.getSeconds())}-${Math.random().toString(36).slice(2,6)}`}
 async function saveMemo(){
   const tx=$('#memo-tx')?.value.trim();if(!tx)return;
   const n=new Date();const id=`${n.getFullYear()}${pad(n.getMonth()+1)}${pad(n.getDate())}-${pad(n.getHours())}${pad(n.getMinutes())}${pad(n.getSeconds())}-${Math.random().toString(36).slice(2,6)}`;
@@ -690,8 +724,8 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset?.open;if(k){S.lt
 function kstNow(){const d=new Date(Date.now()+9*3600e3);return{day:d.getUTCDay(),h:d.getUTCHours(),ymd:d.toISOString().slice(0,10)}}
 function ltNudge(){const L=S.lotto;if(!L)return'';const K=kstNow(),dw=K.day,left=ltLeft(),r=L.reviews?.[0];
   const closed=L.current?.date&&(K.ymd>L.current.date||(K.ymd===L.current.date&&K.h>=20));
-  if(L.current&&left&&!closed&&(dw===5||dw===6))return `<button class="card" data-tab-go="lotto" style="display:flex;width:100%;text-align:left;align-items:center;gap:12px"><span style="font-size:24px">🎱</span><span style="flex:1"><b>${L.current.round}회 마킹 남은 ${left}칸</b><div class="muted">${dw===6?'오늘 추첨 · 20시 전 마감':'내일 추첨'}</div></span><span class="muted">›</span></button>`;
-  if(r&&!S.ltSeen[r.round]&&r.date&&daysBetween(r.date,ymd())<=3)return `<button class="card" data-tab-go="lotto" style="display:flex;width:100%;text-align:left;align-items:center;gap:12px"><span style="font-size:24px">🎱</span><span style="flex:1"><b>${r.round}회 결과 나왔어요</b><div class="muted">로또 탭에서 열기</div></span><span class="muted">›</span></button>`;
+  if(L.current&&left&&!closed&&(dw===5||dw===6))return `<button class="card nudge" data-tab-go="lotto"><span style="font-size:22px">🎱</span><span style="flex:1"><b>${L.current.round}회 마킹 이어하기</b><div class="muted">남은 ${left}칸 · ${dw===6?'<span class="red">오늘 20시 판매 마감</span>':'내일 추첨'}</div></span><span class="muted">›</span></button>`;
+  if(r&&!S.ltSeen[r.round]&&r.date&&daysBetween(r.date,ymd())<=3)return `<button class="card nudge" data-tab-go="lotto"><span style="font-size:22px">🎱</span><span style="flex:1"><b>${r.round}회 결과 열기</b><div class="muted">로또 탭에서 직접 열 때만 보여요</div></span><span class="muted">›</span></button>`;
   return''}
 function viewLotto(){
   const L=S.lotto;
@@ -773,7 +807,7 @@ function render(){
   window.scrollTo(0,y);
 }
 document.addEventListener('click',async e=>{
-  const tb=e.target.closest('[data-tab]');if(tb&&tb.closest('nav')){S.tab=tb.dataset.tab;ls.set('hub-tab',S.tab);window.scrollTo(0,0);render();return}
+  const tb=e.target.closest('[data-tab]');if(tb&&tb.closest('nav')){S.forceNight=false;S.tab=tb.dataset.tab;ls.set('hub-tab',S.tab);window.scrollTo(0,0);render();return}
   const go=e.target.closest('[data-tab-go]');if(go){S.tab=go.dataset.tabGo;ls.set('hub-tab',S.tab);window.scrollTo(0,0);render();return}
   const sg=e.target.closest('[data-seg]');if(sg){S.taskSeg=sg.dataset.seg;render();return}
   const tk=e.target.closest('.task[data-id]');if(tk&&!e.target.closest('.scrim')){taskSheet(tk.dataset.id,tk.dataset.kind);return}
@@ -787,6 +821,12 @@ document.addEventListener('click',async e=>{
   else if(act==='no'){ST.audio=false;speechSynthesis?.cancel();markNo()}
   else if(act==='audio'){ST.audio=!ST.audio;if(ST.audio)speakLoop();else{speechSynthesis.cancel();renderStudy()}}
   else if(act==='gym'){setDaily(today,{gym:!(S.daily[today]||{}).gym});render();if(S.daily[today].gym)toast('운동 기록 💪')}
+  else if(act==='drink-set'){setDaily(a.dataset.day||today,{drink:a.dataset.v==='1'});render()}
+  else if(act==='nightday'){S.nightDay=a.dataset.d;render()}
+  else if(act==='gym-undo'){setDaily(today,{gym:false});render();toast('운동 기록을 지웠어요')}
+  else if(act==='open-task'){taskSheet(a.dataset.id,a.dataset.kind)}
+  else if(act==='steps-open'){S.nightDay=null;S.forceNight=true;render()}
+  else if(act==='card-req'){const w=a.dataset.w;S.memoQ.push({id:memoId(),text:`[카드 요청] ${w}`,at:new Date().toISOString()});save('memoQ');S.cardReq=(S.cardReq||[]).concat(w);render();if(token())flushAll().then(()=>toast('카드 요청 접수 · 다음 출근길 복습에 들어가요'),()=>toast('폰에 보관 · 연결되면 보내요'));else toast('폰에 저장했어요')}
   else if(act==='drink'){const v=(S.daily[today]||{}).drink;setDaily(today,{drink:v===false?true:false});render()}
   else if(act==='settings')settingsSheet();
   else if(act==='sync'){closeSheet();toast('동기화 중…');syncAll()}
@@ -807,7 +847,7 @@ document.addEventListener('click',async e=>{
 $('#fab').addEventListener('click',memoSheet);
 document.addEventListener('input',e=>{if(e.target.id==='dictq'){S.dictQ=e.target.value;if(!e.isComposing)render()}});
 document.addEventListener('compositionend',e=>{if(e.target.id==='dictq'){S.dictQ=e.target.value;render()}});
-document.addEventListener('change',e=>{if(e.target.id==='steps'){const raw=e.target.value.replace(/[,\s]/g,'');if(raw===''){setDaily(ymd(),{steps:null});render();return}if(!/^\d+$/.test(raw)){toast('걸음 수는 숫자만 넣어 주세요');render();return}const v=+raw;setDaily(ymd(),{steps:v});render();if(v>=10000)toast('만보 달성 👟')}});
+document.addEventListener('change',e=>{if(e.target.id==='steps'){const day=e.target.dataset.day||ymd();const raw=e.target.value.replace(/[,\s]/g,'');if(raw===''){setDaily(day,{steps:null});render();return}if(!/^\d+$/.test(raw)){toast('걸음 수는 숫자만 넣어 주세요');render();return}const v=+raw;setDaily(day,{steps:v});render();if(v>=10000)toast('만보 달성 👟')}});
 document.addEventListener('keydown',e=>{if(!ST)return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();tapCard()}else if(e.key==='ArrowLeft')answer(false);else if(e.key==='Escape'){ST=null;renderStudy()}});
 async function saveInbody(){
   const num=id=>{const v=$(id).value.trim();if(v==='')return undefined;const n=Number(v);return Number.isFinite(n)&&n>0?n:NaN};
