@@ -271,6 +271,34 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 .subh{font-size:12px;font-weight:700;color:var(--ink3);margin:14px 0 6px}
 .schart{display:block;width:100%;height:auto}.schart rect.ok{fill:var(--mint)}.schart rect.lo{fill:var(--ink3);opacity:.45}.schart rect.na{fill:var(--line)}.schart rect.td{stroke:var(--ink);stroke-width:1.2}.schart .goal{stroke:var(--mint);stroke-dasharray:3 3;stroke-width:1}
 .cal .d.fut{opacity:.45}
+
+/* 전체 다듬기 */
+:root{--r:20px;--shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.06)}
+header.top{padding:20px 0 12px}header.top h1{font-size:28px}
+nav.tabs button.on svg{background:var(--soft);border-radius:10px;padding:3px 10px;width:43px;height:29px;box-sizing:border-box}
+nav.tabs button svg{transition:background .15s}
+.now{position:relative;overflow:hidden;padding-top:20px}.now::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent,var(--mint))}
+.now[data-slot=commute]{--accent:var(--violet)}.now[data-slot=gym]{--accent:var(--blue)}.now[data-slot=lunch]{--accent:var(--amber)}.now[data-slot=work]{--accent:var(--mint)}.now[data-slot=night]{--accent:var(--ink2)}
+.now .k{font-size:13px;color:var(--ink2)}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:14px 10px}
+.rg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:14px}.rg:active{background:var(--soft)}
+.rg b{font-size:13px;margin-top:4px}.rg span{font-size:11.5px;color:var(--ink3);font-weight:600;white-space:nowrap}
+.ring{width:64px;height:64px;transform:rotate(-90deg)}.ring .rb{fill:none;stroke:var(--soft);stroke-width:7}.ring .rf{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .4s}
+.ring text{transform:rotate(90deg);transform-origin:32px 32px;font-size:15px;font-weight:800;fill:var(--ink);font-family:inherit}
+.week{align-items:end}.wk{padding:6px 0 4px;gap:4px}.wk .bar{width:16px;height:46px;border-radius:6px;background:var(--soft);display:flex;align-items:flex-end;overflow:hidden}.wk .bar i{display:block;width:100%;background:var(--ink3);opacity:.55;border-radius:6px}.wk .bar i.ok{background:var(--mint);opacity:1}
+.wk .g{width:6px;height:6px;border-radius:50%;background:transparent}.wk .g.on{background:var(--ink)}.wk .st{font-size:10.5px;font-weight:700}
+.wk.today{background:var(--soft);outline:0}.wk.today .dl{color:var(--ink)}
+.gi{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--soft);margin-right:10px;font-size:15px;vertical-align:middle}
+.gl{padding:8px 0}
+.nudge{background:linear-gradient(120deg,var(--card),var(--amber-s) 160%)}
+.task{padding:12px 0;align-items:center}.task .dot{margin-top:0;width:10px;height:10px}.task .tx{font-size:15px;font-weight:600}.task .chev{color:var(--ink3);font-size:18px;flex:none}
+.calm{text-align:center;padding:22px 16px}.calm .big{font-size:34px}.calm b{display:block;font-size:18px;margin-top:4px}.calm .tiles{margin-top:16px;text-align:left}
+.tiles.t3{grid-template-columns:repeat(3,1fr)}button.tl{text-align:left}
+.prog3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;padding:14px}
+.pg .l{font-size:12px;color:var(--ink2);font-weight:600}.pg .n{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.pg .n small{font-size:12px;color:var(--ink3);font-weight:700}
+.pbar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;background:var(--mint);border-radius:9px}
+.deck .pbar{margin-top:8px;height:5px}
+.seg{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}
 </style>
 </head>
 <body>
@@ -437,7 +465,7 @@ function taskRow(t){
   if(t.lv==='memo')meta.push(t.pending?'폰에만 저장됨':'Claude가 처리 대기');
   if(t.kind==='task'&&t.src)meta.push(t.src==='codex'?'Codex':t.src==='claude'?'Claude':'나');
   if(t.state)meta.push(esc(t.state));
-  return `<div class="task" data-id="${esc(t.id)}" data-kind="${t.kind}"><span class="dot ${t.lv}"></span><div class="body"><div class="tx">${esc(t.text)}</div><div class="meta">${meta.join('')}</div></div></div>`;
+  return `<div class="task lv-${t.lv}" data-id="${esc(t.id)}" data-kind="${t.kind}"><span class="dot ${t.lv}"></span><div class="body"><div class="tx">${esc(t.text)}</div><div class="meta">${meta.join('')}</div></div><span class="chev">›</span></div>`;
 }
 
 /* ============ 학습카드 ============ */
@@ -543,41 +571,36 @@ function viewToday(){
   const h=d.getHours(),nightDay=S.nightDay||(h<3?addDays(today,-1):today),nd=S.daily[nightDay]||{};
   let main='';S._shown=new Set();
   if(sl==='commute'){
-    main=`<div class="now"><div class="k">출근길 복습</div><div class="t">카드 ${cardN}장</div><div class="d">복습 ${due.length} · 새 카드 ${fresh.length}${studied?` · 오늘 ${studied}장 봄`:''}</div>
+    main=`<div class="now" data-slot="commute"><div class="k">🚲 출근길 복습</div><div class="t">카드 ${cardN}장</div><div class="d">복습 ${due.length} · 새 카드 ${fresh.length}${studied?` · 오늘 ${studied}장 봄`:''}</div>
       <button class="btn" data-act="study-audio">▶ 복습 듣기</button><button class="link" data-act="study" data-deck="all">직접 넘기기</button></div>`;
   }else if(sl==='gym'){
-    main=`<div class="now"><div class="k">헬스 끝났나요?</div><div class="t">이번 달 ${monthCount('gym')}일 운동</div><button class="btn" data-act="gym">오늘 운동했음</button></div>`;
+    main=`<div class="now" data-slot="gym"><div class="k">🏋️ 헬스 끝났나요?</div><div class="t">이번 달 ${monthCount('gym')}일 운동</div><button class="btn" data-act="gym">오늘 운동했음</button></div>`;
   }else if(sl==='night'){
     const isY=nightDay!==today;
-    main=`<div class="now"><div class="k">오늘 마무리</div>${h<3?`<div class="seg2"><button class="${isY?'on':''}" data-act="nightday" data-d="${addDays(today,-1)}">어제 ${Number(addDays(today,-1).slice(8))}일</button><button class="${!isY?'on':''}" data-act="nightday" data-d="${today}">오늘</button></div>`:''}
+    main=`<div class="now" data-slot="night"><div class="k">🌙 오늘 마무리</div>${h<3?`<div class="seg2"><button class="${isY?'on':''}" data-act="nightday" data-d="${addDays(today,-1)}">어제 ${Number(addDays(today,-1).slice(8))}일</button><button class="${!isY?'on':''}" data-act="nightday" data-d="${today}">오늘</button></div>`:''}
       <label class="stepin">걸음 수 <input id="steps" data-day="${nightDay}" inputmode="numeric" pattern="[0-9]*" placeholder="입력" value="${Number.isFinite(+nd.steps)&&nd.steps!==null&&nd.steps!==''?+nd.steps:''}"> 보</label>
       <div class="pair"><button class="${nd.drink===false?'sel':''}" data-act="drink-set" data-v="0" data-day="${nightDay}">안 마심</button><button class="${nd.drink===true?'sel':''}" data-act="drink-set" data-v="1" data-day="${nightDay}">마심</button></div>
       ${cardN?`<button class="link" data-act="study" data-deck="all">카드 ${cardN}장 남음 · 보기</button>`:''}</div>`;
   }else{
     const items=allItems().filter(t=>['urgent','today','doing'].includes(t.lv));
-    main=`<div class="now"><div class="k">${sl==='lunch'?'점심 · ':''}지금 할 일</div>
+    main=`<div class="now" data-slot="${sl}"><div class="k">${sl==='lunch'?'🍱 점심 · ':'💼 '}지금 할 일</div>
       ${items.length?items.slice(0,3).map(t=>`<div class="nowtask"><button class="tx" data-id="${esc(t.id)}" data-kind="${t.kind}" data-act="open-task">${t.lv==='urgent'?'<span class="red">긴급</span> ':''}${esc(t.text)}${t.due?` <span class="muted">${esc(dueLabel(t.due))}</span>`:''}</button>${t.kind==='task'&&token()?`<button class="done" data-act="task-done" data-id="${esc(t.id)}" aria-label="완료">완료</button>`:''}</div>`).join(''):`<div class="d">✓ 급한 일 없음</div>${soonRows()}`}
       <button class="link" data-tab-go="tasks" data-seg="all">전체 ${allItems().length}건 보기 →</button></div>`;
   }
-  // 이미 한 것 한 줄
-  const doneBits=[];
-  if(dd.gym)doneBits.push(`<button data-act="gym-undo">✓ 운동 기록됨 <u>되돌리기</u></button>`);
-  if(dd.steps!=null&&dd.steps!==''&&sl!=='night')doneBits.push(`<span>✓ ${Number(dd.steps).toLocaleString()}보</span>`);
-  if(dd.drink!=null&&sl!=='night')doneBits.push(`<span>✓ ${dd.drink?'마심':'안 마심'}</span>`);
-  if(studied)doneBits.push(`<span>✓ 카드 ${studied}장</span>`);
-  // 지금 슬롯이 아닌 기록은 작게
-  const quick=[];
-  if(!dd.gym&&sl!=='gym')quick.push(`<button data-act="gym">운동했음</button>`);
-  if(sl!=='night'&&(dd.steps==null||dd.steps===''))quick.push(`<button data-act="steps-open">걸음 수</button>`);
-  if(sl!=='commute'&&cardN)quick.push(`<button data-act="study" data-deck="all">카드 ${cardN}장</button>`);
+  const ring=(pct,col,inner)=>{const r=26,c=2*Math.PI*r,v=Math.max(0,Math.min(1,pct));return`<svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" class="rb"/><circle cx="32" cy="32" r="${r}" stroke="${col}" stroke-opacity="${v>0?1:0}" stroke-dasharray="${(c*v).toFixed(1)} ${c.toFixed(1)}" class="rf"/><text x="32" y="37" text-anchor="middle">${inner}</text></svg>`};
+  const stp=dd.steps!=null&&dd.steps!==''?+dd.steps:null,cardGoal=studied+cardN;
+  const rings=`<div class="card rings">
+    <button class="rg" data-act="${dd.gym?'gym-undo':'gym'}">${ring(dd.gym?1:0,'var(--mint)',dd.gym?'✓':'💪')}<b>운동</b><span>${dd.gym?'했음 · 되돌리기':'눌러서 기록'}</span></button>
+    <button class="rg" data-act="steps-open">${ring(stp!=null?stp/10000:0,'var(--blue)',stp!=null?(stp>=10000?'1만+':(stp/1000).toFixed(1)+'k'):'–')}<b>걸음</b><span>${stp!=null?stp.toLocaleString()+'보':'밤에 입력'}</span></button>
+    <button class="rg" data-act="study" data-deck="all">${ring(cardGoal?studied/cardGoal:0,'var(--violet)',String(studied))}<b>카드</b><span>${cardN?`${cardN}장 남음`:studied?'오늘 몫 끝':'오늘 0장'}</span></button>
+  </div>${dd.drink!=null&&sl!=='night'?`<div class="doneline"><span>${dd.drink?'🍺 오늘 마심':'✓ 오늘 안 마심'}</span></div>`:''}`;
   const pn=pendingN();
   return `<header class="top"><div><h1 style="font-size:clamp(19px,6vw,24px);white-space:nowrap">${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h1><div class="sub">${greet()} · ${syncLabel()}</div></div>${MB()}${RB()}<button class="icon-btn" data-act="settings" aria-label="설정">${GEAR}</button></header>
   ${S.syncErr&&pn?`<div class="alert"><span>⚠️</span><div><b>저장 안 된 기록 ${pn}건</b><div class="list"><div>${esc(S.syncErr)} · 연결되면 자동으로 다시 보내요</div></div></div></div>`:''}
   ${urg.length&&!['lunch','work'].includes(sl)?`<button class="alert" data-tab-go="tasks" data-seg="urgent" style="width:100%;text-align:left"><span>🚨</span><div><b>긴급 ${urg.length}건</b><div class="list">${urg.slice(0,2).map(t=>`<div>· ${esc(t.text)}</div>`).join('')}</div></div></button>`:''}
   ${main}
   ${ltNudge()}
-  ${doneBits.length?`<div class="doneline">${doneBits.join('')}</div>`:''}
-  ${quick.length?`<div class="quick">${quick.join('')}</div>`:''}
+  ${rings}
   ${weekCard()}
   ${wordCard()}
   ${glanceCard()}
@@ -586,9 +609,10 @@ function viewToday(){
 }
 function weekCard(){
   const t=ymd(),dow=(new Date().getDay()+6)%7,mon=addDays(t,-dow);let gym=0,stepsSum=0,stepsN=0,cards=0;
-  const cols=[...Array(7)].map((_,i)=>{const d=addDays(mon,i),v=S.daily[d]||{},n=S.log[d]?.n||0,fut=d>t;if(v.gym)gym++;if(v.steps!=null&&v.steps!==''){stepsSum+=+v.steps;stepsN++}cards+=n;
-    return `<div class="wk ${d===t?'today':''} ${fut?'fut':''}"><span class="dl">${'월화수목금토일'[i]}</span><span class="g ${v.gym?'on':''}">${v.gym?'💪':'·'}</span><span class="st">${v.steps!=null&&v.steps!==''?(v.steps>=10000?'<b>1만+</b>':+v.steps===0?'0':(v.steps/1000).toFixed(1)+'k'):'–'}</span><span class="cd">${n?n+'장':''}</span></div>`}).join('');
-  return `<div class="card"><h3>이번 주 <span class="muted">운동 ${gym}일 · 평균 ${stepsN?Math.round(stepsSum/stepsN).toLocaleString():'–'}보 · 카드 ${cards}장</span></h3><div class="week">${cols}</div></div>`;
+  const cols=[...Array(7)].map((_,i)=>{const d=addDays(mon,i),v=S.daily[d]||{},n=S.log[d]?.n||0,fut=d>t,has=v.steps!=null&&v.steps!=='';if(v.gym)gym++;if(has){stepsSum+=+v.steps;stepsN++}cards+=n;
+    const h=has?Math.max(4,Math.min(100,v.steps/100)):0;
+    return `<div class="wk ${d===t?'today':''} ${fut?'fut':''}"><span class="bar"><i class="${has&&v.steps>=10000?'ok':''}" style="height:${h}%"></i></span><span class="st">${has?(v.steps>=10000?'1만+':+v.steps===0?'0':(v.steps/1000).toFixed(1)+'k'):'–'}</span><span class="g ${v.gym?'on':''}"></span><span class="dl">${'월화수목금토일'[i]}</span></div>`}).join('');
+  return `<div class="card"><h3>이번 주 <span class="muted">운동 ${gym}일 · 평균 ${stepsN?Math.round(stepsSum/stepsN).toLocaleString():'–'}보 · 카드 ${cards}장</span></h3><div class="week">${cols}</div><div class="legend"><span><i style="background:var(--mint)"></i>만보</span><span><i style="background:var(--ink)"></i>운동한 날</span></div></div>`;
 }
 function wordOfDay(){if(!S.cards.length)return null;const t=ymd();
   const pool=S.cards.filter(c=>S.srs[c.id]?.miss).concat(S.cards.filter(c=>c.w));const L=pool.length?pool:S.cards;
@@ -601,13 +625,13 @@ function wordCard(){const c=wordOfDay();if(!c)return'';const open=S.wotdOpen;
 function glanceCard(){
   const rows=[],t=ymd();
   const soon=(S.tasks?.tasks||[]).filter(x=>x.due&&x.lv!=='done'&&daysBetween(t,x.due)>=0&&daysBetween(t,x.due)<=7).filter(x=>!S._shown?.has(x.id)).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3);
-  soon.forEach(x=>rows.push(`<button class="gl" data-act="open-task" data-id="${esc(x.id)}" data-kind="task"><span>📌 ${esc(x.text)}</span><b>${esc(dueLabel(x.due))}</b></button>`));
+  soon.forEach(x=>rows.push(`<button class="gl" data-act="open-task" data-id="${esc(x.id)}" data-kind="task"><span><i class="gi">📌</i>${esc(x.text)}</span><b>${esc(dueLabel(x.due))}</b></button>`));
   const waits=allItems().filter(x=>isStale(x,t));
-  if(waits.length&&!waits.every(x=>S._shown?.has(x.id)))rows.push(`<button class="gl" data-tab-go="tasks" data-seg="stale"><span>⏳ 재촉할 때 된 답 대기</span><b>${waits.length}건</b></button>`);
-  const L=S.lotto?.current;if(L?.date){const n=daysBetween(t,L.date);if(n>=0)rows.push(`<button class="gl" data-tab-go="lotto"><span>🎱 로또 ${L.round}회 추첨</span><b>${n===0?'오늘':`D-${n}`}</b></button>`)}
+  if(waits.length&&!waits.every(x=>S._shown?.has(x.id)))rows.push(`<button class="gl" data-tab-go="tasks" data-seg="stale"><span><i class="gi">⏳</i>재촉할 때 된 답 대기</span><b>${waits.length}건</b></button>`);
+  const L=S.lotto?.current;if(L?.date){const n=daysBetween(t,L.date);if(n>=0)rows.push(`<button class="gl" data-tab-go="lotto"><span><i class="gi">🎱</i>로또 ${L.round}회 추첨</span><b>${n===0?'오늘':`D-${n}`}</b></button>`)}
   const ib=S.inbody?.records||[],last=ib[ib.length-1],prev=ib[ib.length-2];
-  if(last)rows.push(`<button class="gl" data-tab-go="health"><span>⚖️ 최근 체중 ${(+last.weight).toFixed(1)}kg${prev?` <span class="muted">(${fmtDelta(last.weight-prev.weight)})</span>`:''}</span><b>${S.inbody.next?esc(String(S.inbody.next).split('·')[0].trim())+' 측정':''}</b></button>`);
-  rows.push(`<button class="gl" data-act="study" data-deck="all"><span>🔥 연속 학습</span><b>${streak()}일</b></button>`);
+  if(last)rows.push(`<button class="gl" data-tab-go="health"><span><i class="gi">⚖️</i>최근 체중 ${(+last.weight).toFixed(1)}kg${prev?` <span class="muted">(${fmtDelta(last.weight-prev.weight)})</span>`:''}</span><b>${S.inbody.next?esc(String(S.inbody.next).split('·')[0].trim())+' 측정':''}</b></button>`);
+  rows.push(`<button class="gl" data-act="study" data-deck="all"><span><i class="gi">🔥</i>연속 학습</span><b>${streak()}일</b></button>`);
   return `<div class="card"><h3>한눈에</h3>${rows.join('')}</div>`;
 }
 function soonRows(){const t=ymd();S._shown=new Set();const soon=(S.tasks?.tasks||[]).filter(x=>x.due&&x.lv!=='done'&&daysBetween(t,x.due)<=7).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,2);
@@ -636,7 +660,11 @@ function viewTasks(){
   }else{
     const L=all.filter(cur[2]);
     body=`<div class="card">${L.length?L.map(taskRow).join(''):'<div class="empty">없음</div>'}</div>`;
-    if(cur[0]==='focus'&&!L.length)body=`<div class="card"><div class="empty">급한 일 없음 👍</div></div>`;
+    if(cur[0]==='focus'&&!L.length){const t0=ymd();const up=all.filter(x=>x.due&&x.lv!=='wait'&&daysBetween(t0,x.due)>=0&&daysBetween(t0,x.due)<=14).slice(0,5);
+      const cnt=k=>segs.find(z=>z[0]===k)[2];
+      body=`<div class="card calm"><div class="big">☀️</div><b>급한 일 없음</b><div class="muted">오늘·긴급으로 올라온 일이 없어요</div>
+        <div class="tiles t3"><button class="tl" data-seg="todo"><div class="l">할일</div><div class="v">${all.filter(cnt('todo')).length}</div></button><button class="tl" data-seg="wait"><div class="l">답 대기</div><div class="v">${all.filter(cnt('wait')).length}</div></button><button class="tl" data-seg="decide"><div class="l">결정 필요</div><div class="v">${all.filter(cnt('decide')).length}</div></button></div></div>
+        ${up.length?`<div class="card"><h3>다가오는 마감 <span class="muted">14일 안</span></h3>${up.map(taskRow).join('')}</div>`:''}`}
   }
   return `<header class="top"><div><div class="sub">Claude · Codex · 현황판에서 모음</div><h1>할일</h1></div>${MB()}${RB()}</header>
   <div class="seg">${segs.map(s=>{const n=s[2]?all.filter(s[2]).length:(S.board?.projects||[]).length;if((s[0]==='urgent'&&cur[0]!=='urgent')||(s[0]==='stale'&&!n&&cur[0]!=='stale'))return'';return`<button class="${s[0]===cur[0]?'on':''}" data-seg="${s[0]}">${s[1]}<span class="n">${n}</span></button>`}).join('')}</div>
@@ -647,13 +675,15 @@ function viewTasks(){
 function viewCards(){
   const today=ymd();const{due,fresh}=dueList('all');
   const decks=DECKS.map(dk=>{const n=S.cards.filter(c=>inDeck(c,dk.id)).length;const dl=dueList(dk.id);const q=dl.due.length+dl.fresh.length;
-    return`<button class="deck" data-act="study" data-deck="${dk.id}"><span class="e">${dk.e}</span><div class="t">${dk.t}</div><div class="s">${n}장</div>${q?`<span class="chip mint due">${q}</span>`:''}</button>`}).join('');
+    const ln=S.cards.filter(c=>inDeck(c,dk.id)&&S.srs[c.id]?.b>=3).length;return`<button class="deck" data-act="study" data-deck="${dk.id}"><span class="e">${dk.e}</span><div class="t">${dk.t}</div><div class="s">${n}장${n?` · 외움 ${Math.round(ln/n*100)}%`:''}</div><div class="pbar"><i style="width:${n?Math.round(ln/n*100):0}%"></i></div>${q?`<span class="chip mint due">${q}</span>`:''}</button>`}).join('');
   const q=S.dictQ.trim().toLowerCase();
   let list=S.cards;if(S.dictDeck!=='all')list=list.filter(c=>inDeck(c,S.dictDeck));
   if(q)list=list.filter(c=>(c.term+' '+c.full+' '+c.say+' '+c.def).toLowerCase().includes(q));
   const shown=q?list.slice(0,60):[];
   return `<header class="top"><div><div class="sub">마케팅·개발·쿠팡 파트너스 ${S.cards.length}장</div><h1>학습카드</h1></div>${MB()}${RB()}<button class="icon-btn" data-act="study-audio" aria-label="듣기">${SPK}</button></header>
-  <div class="stats3"><div class="stat"><div class="n">${S.log[today]?.n||0}</div><div class="l">오늘 본 카드</div></div><div class="stat"><div class="n">${streak()}일</div><div class="l">연속 🔥</div></div><div class="stat"><div class="n">${learned()}</div><div class="l">외운 카드</div></div></div>
+  <div class="card prog3"><div class="pg"><div class="l">외운 카드</div><div class="n">${learned()}<small> / ${S.cards.length}</small></div><div class="pbar"><i style="width:${S.cards.length?Math.round(learned()/S.cards.length*100):0}%"></i></div></div>
+  <div class="pg"><div class="l">오늘</div><div class="n">${S.log[today]?.n||0}<small>장</small></div><div class="muted">${due.length+fresh.length?`${due.length+fresh.length}장 남음`:'오늘 몫 끝'}</div></div>
+  <div class="pg"><div class="l">연속</div><div class="n">${streak()}<small>일</small></div><div class="muted">${streak()?'🔥 이어가는 중':'오늘 시작'}</div></div></div>
   ${!S.cards.length?`<div class="card"><div class="empty">카드는 비공개 저장소에 있어요. 설정에서 연결하면 내려받아요.</div><button class="btn" data-act="settings">연결하기</button></div>`:''}
   <button class="btn" data-act="study" data-deck="all" style="margin-bottom:12px">${due.length+fresh.length?`오늘 카드 시작 · ${due.length+fresh.length}장`:'오늘 몫 끝 · 더 보기'}</button>
   ${S.cards.length?`<div class="card"><h3>연습</h3><div class="play3"><button data-act="quiz"><span class="e">❓</span><b>퀴즈 10문제</b><span class="muted">4지선다</span></button>${S.play?`<button data-act="spot"><span class="e">🔍</span><b>틀린 곳 찾기</b><span class="muted">파트너스 글 ${S.play.spot.length}개</span></button><button data-act="examples"><span class="e">📝</span><b>활동 예시</b><span class="muted">잘 쓴 글 ${S.play.examples.length}개</span></button>`:''}</div></div>`:''}
