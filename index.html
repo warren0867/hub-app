@@ -13,14 +13,14 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
-  --bg:#F4F6F8;--card:#FFFFFF;--ink:#0F172A;--ink2:#475569;--ink3:#94A3B8;--line:#E2E8F0;--soft:#F1F5F9;
+  --bg:#F4F6F8;--card:#FFFFFF;--ink:#0F172A;--ink2:#475569;--ink3:#64748B;--line:#E2E8F0;--soft:#F1F5F9;
   --mint:#0EA5A0;--mint-d:#0B7F7B;--mint-s:#E6F6F5;--amber:#F59E0B;--amber-s:#FEF3C7;--red:#E5484D;--red-s:#FDECEC;
   --blue:#3B82F6;--blue-s:#E8F0FE;--violet:#7C5CFC;--violet-s:#EFEBFF;--shadow:0 1px 2px rgba(15,23,42,.04),0 4px 16px rgba(15,23,42,.05);
   --r:18px;--nav:64px;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0B1015;--card:#151C23;--ink:#E8EEF3;--ink2:#A8B4C0;--ink3:#6B7A88;--line:#24303B;--soft:#1C252E;
+  --bg:#0B1015;--card:#151C23;--ink:#E8EEF3;--ink2:#A8B4C0;--ink3:#8B98A5;--line:#24303B;--soft:#1C252E;
   --mint:#2CC5BF;--mint-d:#5AD8D2;--mint-s:#12302F;--amber:#FBBF24;--amber-s:#33270F;--red:#FF6B70;--red-s:#3A1A1C;
   --blue:#6EA8FF;--blue-s:#16263F;--violet:#A28BFF;--violet-s:#241E3F;--shadow:none;color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -107,7 +107,7 @@ header.top .sub{color:var(--ink2);font-size:13px;font-weight:500}
 .study .cnt{font-size:12px;font-weight:700;color:var(--ink2);min-width:44px;text-align:right}
 .flash{flex:1;margin:6px 16px 10px;background:var(--card);border-radius:26px;box-shadow:var(--shadow);display:flex;flex-direction:column;padding:22px;position:relative;user-select:none;-webkit-user-select:none;touch-action:pan-y;transition:transform .18s ease,opacity .18s ease;overflow:hidden;min-height:0}
 .flash .tags{display:flex;gap:6px;flex-wrap:wrap}
-.flash .front{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px}
+.flash .front{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px;display:flex;flex-direction:column;justify-content:safe center;align-items:center;text-align:center;gap:8px}
 .flash .term{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.2;word-break:keep-all}
 .flash .full{font-size:15px;color:var(--ink2);font-weight:500}
 .flash .say{font-size:13px;color:var(--ink3)}
@@ -142,7 +142,7 @@ header.top .sub{color:var(--ink2);font-size:13px;font-weight:500}
 .form label{font-size:12px;color:var(--ink2);font-weight:600;display:flex;flex-direction:column;gap:4px}
 .form input{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px;font-size:16px;width:100%;min-width:0}
 /* nav */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav)}
 nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;color:var(--ink3);position:relative}
 nav.tabs button.on{color:var(--ink)}
@@ -283,8 +283,8 @@ nav.tabs button svg{transition:background .15s}
 .rings{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:14px 10px}
 .rg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:14px}.rg:active{background:var(--soft)}
 .rg b{font-size:13px;margin-top:4px}.rg span{font-size:11.5px;color:var(--ink3);font-weight:600;white-space:nowrap}
-.ring{width:64px;height:64px;transform:rotate(-90deg)}.ring .rb{fill:none;stroke:var(--soft);stroke-width:7}.ring .rf{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .4s}
-.ring text{transform:rotate(90deg);transform-origin:32px 32px;font-size:15px;font-weight:800;fill:var(--ink);font-family:inherit}
+.ring{width:64px;height:64px}.ring .rb{fill:none;stroke:var(--soft);stroke-width:7}.ring .rf{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .4s}
+.ring text{font-size:15px;font-weight:800;fill:var(--ink);font-family:inherit}
 .week{align-items:end}.wk{padding:6px 0 4px;gap:4px}.wk .bar{width:16px;height:46px;border-radius:6px;background:var(--soft);display:flex;align-items:flex-end;overflow:hidden}.wk .bar i{display:block;width:100%;background:var(--ink3);opacity:.55;border-radius:6px}.wk .bar i.ok{background:var(--mint);opacity:1}
 .wk .g{width:6px;height:6px;border-radius:50%;background:transparent}.wk .g.on{background:var(--ink)}.wk .st{font-size:10.5px;font-weight:700}
 .wk.today{background:var(--soft);outline:0}.wk.today .dl{color:var(--ink)}
@@ -299,6 +299,9 @@ nav.tabs button svg{transition:background .15s}
 .pbar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;background:var(--mint);border-radius:9px}
 .deck .pbar{margin-top:8px;height:5px}
 .seg{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}
+
+@media (prefers-color-scheme:dark){.btn:not(.ghost){color:#04211F}}
+@media(max-width:350px){.bigs{grid-template-columns:1fr 1fr}.bc .v{font-size:21px}}
 </style>
 </head>
 <body>
@@ -321,6 +324,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const pad=n=>String(n).padStart(2,'0');
+const num=v=>{if(v===null||v===undefined||v==='')return null;const n=typeof v==='number'?v:Number(String(v).replace(/,/g,''));return Number.isFinite(n)?n:null};
 const ymd=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const addDays=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return ymd(d)};
 const daysBetween=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
@@ -447,7 +451,7 @@ function allItems(){
   const T=[],today=ymd();
   (S.tasks?.tasks||[]).forEach(t=>{if(t.lv==='done')return;let lv=t.lv;if(t.due&&lv!=='wait'&&lv!=='urgent'&&daysBetween(today,t.due)<=1)lv=daysBetween(today,t.due)<0?'urgent':'today';T.push({...t,lv,orig:t.lv,kind:'task'})});
   const b=S.board||{};
-  (b.this_week||[]).forEach((x,i)=>T.push({id:'w'+i,lv:'todo',project:x.project,text:x.text,due:x.due,kind:'board'}));
+  (b.this_week||[]).forEach((x,i)=>{let lv='todo';if(x.due&&daysBetween(today,x.due)<=1)lv=daysBetween(today,x.due)<0?'urgent':'today';T.push({id:'w'+i,lv,project:x.project,text:x.text,due:x.due,kind:'board'})});
   (b.waiting||[]).forEach((x,i)=>T.push({id:'b'+i,lv:'wait',project:x.project,text:x.text,who:x.who,since:normDate(x.since),kind:'board'}));
   (b.decisions||[]).forEach((x,i)=>T.push({id:'d'+i,lv:'decide',project:x.project,text:x.text,kind:'board'}));
   (b.system||[]).forEach((x,i)=>T.push({id:'s'+i,lv:'sys',project:'시스템',text:x.text,state:x.state,kind:'board'}));
@@ -465,7 +469,7 @@ function taskRow(t){
   if(t.lv==='memo')meta.push(t.pending?'폰에만 저장됨':'Claude가 처리 대기');
   if(t.kind==='task'&&t.src)meta.push(t.src==='codex'?'Codex':t.src==='claude'?'Claude':'나');
   if(t.state)meta.push(esc(t.state));
-  return `<div class="task lv-${t.lv}" data-id="${esc(t.id)}" data-kind="${t.kind}"><span class="dot ${t.lv}"></span><div class="body"><div class="tx">${esc(t.text)}</div><div class="meta">${meta.join('')}</div></div><span class="chev">›</span></div>`;
+  return `<div class="task lv-${t.lv}" role="button" tabindex="0" data-id="${esc(t.id)}" data-kind="${t.kind}"><span class="dot ${t.lv}"></span><div class="body"><div class="tx">${esc(t.text)}</div><div class="meta">${meta.join('')}</div></div><span class="chev">›</span></div>`;
 }
 
 /* ============ 학습카드 ============ */
@@ -493,7 +497,7 @@ function grade(c,ok){
   const L=S.log[today]||{n:0,new:0,ok:0};L.n++;if(wasNew)L.new++;if(ok)L.ok++;S.log[today]=L;save('log');
 }
 function streak(){let n=0,d=ymd();if(!S.log[d])d=addDays(d,-1);while(S.log[d]){n++;d=addDays(d,-1)}return n}
-const learned=()=>Object.values(S.srs).filter(s=>s.b>=3).length;
+const learned=()=>S.cards.filter(c=>S.srs[c.id]?.b>=3).length;
 
 let ST=null; // study session
 function startStudy(deck,size=10,audio=false){
@@ -508,7 +512,7 @@ function renderStudy(){
   const c=ST.q[ST.i];
   const pct=Math.round(ST.i/ST.q.length*100);
   if(!c){
-    el.innerHTML=`<div class="bar-top"><button class="icon-btn" data-act="close">${X}</button><div class="prog"><i style="width:100%"></i></div></div>
+    el.innerHTML=`<div class="bar-top"><button class="icon-btn" data-act="close" aria-label="학습 닫기">${X}</button><div class="prog"><i style="width:100%"></i></div></div>
     <div class="done-view"><div class="big">🎉</div><div style="font-size:22px;font-weight:800">${ST.total}장 끝!</div>
     <div class="muted" style="font-size:14px">${ST.heard?`들음 ${ST.heard}장 · `:''}${ST.okN||ST.again.length?`맞힘 ${ST.okN} · 몰라요 ${ST.again.length} · `:''}연속 ${streak()}일째</div>
     <div style="width:100%;max-width:320px;display:grid;gap:8px;margin-top:14px"><button class="btn" data-act="more">10장 더</button><button class="btn ghost" data-act="close">닫기</button></div></div>`;
@@ -564,7 +568,7 @@ function viewToday(){
   const d=new Date(),today=ymd(),dd=S.daily[today]||{};
   const urg=urgentItems();
   const{due,fresh}=dueList('all');const cardN=due.length+fresh.length;
-  let sl=slot();const studied=S.log[today]?.n||0;
+  let sl=slot();const studied=num(S.log[today]?.n)||0;
   if(sl==='gym'&&dd.gym)sl='work';                     // 운동 기록했으면 할 일로
   if(sl==='commute'&&!cardN)sl='work';
   // 밤: 자정 직후(0~3시)는 어제 기록이 기본
@@ -578,7 +582,7 @@ function viewToday(){
   }else if(sl==='night'){
     const isY=nightDay!==today;
     main=`<div class="now" data-slot="night"><div class="k">🌙 오늘 마무리</div>${h<3?`<div class="seg2"><button class="${isY?'on':''}" data-act="nightday" data-d="${addDays(today,-1)}">어제 ${Number(addDays(today,-1).slice(8))}일</button><button class="${!isY?'on':''}" data-act="nightday" data-d="${today}">오늘</button></div>`:''}
-      <label class="stepin">걸음 수 <input id="steps" data-day="${nightDay}" inputmode="numeric" pattern="[0-9]*" placeholder="입력" value="${Number.isFinite(+nd.steps)&&nd.steps!==null&&nd.steps!==''?+nd.steps:''}"> 보</label>
+      <div class="muted">${+nightDay.slice(5,7)}/${+nightDay.slice(8)}${isY?' (어제)':''} 기록</div><label class="stepin">걸음 수 <input id="steps" data-day="${nightDay}" inputmode="numeric" pattern="[0-9]*" placeholder="입력" value="${num(nd.steps)??''}"> 보</label>
       <div class="pair"><button class="${nd.drink===false?'sel':''}" data-act="drink-set" data-v="0" data-day="${nightDay}">안 마심</button><button class="${nd.drink===true?'sel':''}" data-act="drink-set" data-v="1" data-day="${nightDay}">마심</button></div>
       ${cardN?`<button class="link" data-act="study" data-deck="all">카드 ${cardN}장 남음 · 보기</button>`:''}</div>`;
   }else{
@@ -587,15 +591,15 @@ function viewToday(){
       ${items.length?items.slice(0,3).map(t=>`<div class="nowtask"><button class="tx" data-id="${esc(t.id)}" data-kind="${t.kind}" data-act="open-task">${t.lv==='urgent'?'<span class="red">긴급</span> ':''}${esc(t.text)}${t.due?` <span class="muted">${esc(dueLabel(t.due))}</span>`:''}</button>${t.kind==='task'&&token()?`<button class="done" data-act="task-done" data-id="${esc(t.id)}" aria-label="완료">완료</button>`:''}</div>`).join(''):`<div class="d">✓ 급한 일 없음</div>${soonRows()}`}
       <button class="link" data-tab-go="tasks" data-seg="all">전체 ${allItems().length}건 보기 →</button></div>`;
   }
-  const ring=(pct,col,inner)=>{const r=26,c=2*Math.PI*r,v=Math.max(0,Math.min(1,pct));return`<svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" class="rb"/><circle cx="32" cy="32" r="${r}" stroke="${col}" stroke-opacity="${v>0?1:0}" stroke-dasharray="${(c*v).toFixed(1)} ${c.toFixed(1)}" class="rf"/><text x="32" y="37" text-anchor="middle">${inner}</text></svg>`};
-  const stp=dd.steps!=null&&dd.steps!==''?+dd.steps:null,cardGoal=studied+cardN;
+  const ring=(pct,col,inner)=>{const r=26,c=2*Math.PI*r,v=Math.max(0,Math.min(1,pct));return`<svg class="ring" viewBox="0 0 64 64"><g transform="rotate(-90 32 32)"><circle cx="32" cy="32" r="${r}" class="rb"/><circle cx="32" cy="32" r="${r}" stroke="${col}" stroke-opacity="${v>0?1:0}" stroke-dasharray="${(c*v).toFixed(1)} ${c.toFixed(1)}" class="rf"/></g><text x="32" y="37" text-anchor="middle">${inner}</text></svg>`};
+  const stp=num(dd.steps),cardGoal=studied+cardN;
   const rings=`<div class="card rings">
     <button class="rg" data-act="${dd.gym?'gym-undo':'gym'}">${ring(dd.gym?1:0,'var(--mint)',dd.gym?'✓':'💪')}<b>운동</b><span>${dd.gym?'했음 · 되돌리기':'눌러서 기록'}</span></button>
-    <button class="rg" data-act="steps-open">${ring(stp!=null?stp/10000:0,'var(--blue)',stp!=null?(stp>=10000?'1만+':(stp/1000).toFixed(1)+'k'):'–')}<b>걸음</b><span>${stp!=null?stp.toLocaleString()+'보':'밤에 입력'}</span></button>
+    <button class="rg" data-act="steps-open">${ring(stp!=null?stp/10000:0,'var(--blue)',stp!=null?(stp>=10000?'1만+':stp===0?'0':(stp/1000).toFixed(1)+'k'):'–')}<b>걸음</b><span>${stp!=null?stp.toLocaleString()+'보':'밤에 입력'}</span></button>
     <button class="rg" data-act="study" data-deck="all">${ring(cardGoal?studied/cardGoal:0,'var(--violet)',String(studied))}<b>카드</b><span>${cardN?`${cardN}장 남음`:studied?'오늘 몫 끝':'오늘 0장'}</span></button>
   </div>${dd.drink!=null&&sl!=='night'?`<div class="doneline"><span>${dd.drink?'🍺 오늘 마심':'✓ 오늘 안 마심'}</span></div>`:''}`;
   const pn=pendingN();
-  return `<header class="top"><div><h1 style="font-size:clamp(19px,6vw,24px);white-space:nowrap">${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h1><div class="sub">${greet()} · ${syncLabel()}</div></div>${MB()}${RB()}<button class="icon-btn" data-act="settings" aria-label="설정">${GEAR}</button></header>
+  return `<header class="top"><div><h1 style="font-size:clamp(19px,6vw,24px)">${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h1><div class="sub">${greet()} · ${syncLabel()}</div></div>${MB()}${RB()}<button class="icon-btn" data-act="settings" aria-label="설정">${GEAR}</button></header>
   ${S.syncErr&&pn?`<div class="alert"><span>⚠️</span><div><b>저장 안 된 기록 ${pn}건</b><div class="list"><div>${esc(S.syncErr)} · 연결되면 자동으로 다시 보내요</div></div></div></div>`:''}
   ${urg.length&&!['lunch','work'].includes(sl)?`<button class="alert" data-tab-go="tasks" data-seg="urgent" style="width:100%;text-align:left"><span>🚨</span><div><b>긴급 ${urg.length}건</b><div class="list">${urg.slice(0,2).map(t=>`<div>· ${esc(t.text)}</div>`).join('')}</div></div></button>`:''}
   ${main}
@@ -609,9 +613,9 @@ function viewToday(){
 }
 function weekCard(){
   const t=ymd(),dow=(new Date().getDay()+6)%7,mon=addDays(t,-dow);let gym=0,stepsSum=0,stepsN=0,cards=0;
-  const cols=[...Array(7)].map((_,i)=>{const d=addDays(mon,i),v=S.daily[d]||{},n=S.log[d]?.n||0,fut=d>t,has=v.steps!=null&&v.steps!=='';if(v.gym)gym++;if(has){stepsSum+=+v.steps;stepsN++}cards+=n;
-    const h=has?Math.max(4,Math.min(100,v.steps/100)):0;
-    return `<div class="wk ${d===t?'today':''} ${fut?'fut':''}"><span class="bar"><i class="${has&&v.steps>=10000?'ok':''}" style="height:${h}%"></i></span><span class="st">${has?(v.steps>=10000?'1만+':+v.steps===0?'0':(v.steps/1000).toFixed(1)+'k'):'–'}</span><span class="g ${v.gym?'on':''}"></span><span class="dl">${'월화수목금토일'[i]}</span></div>`}).join('');
+  const cols=[...Array(7)].map((_,i)=>{const d=addDays(mon,i),v=S.daily[d]||{},n=num(S.log[d]?.n)||0,fut=d>t,sv=num(v.steps),has=sv!=null;if(v.gym)gym++;if(has){stepsSum+=sv;stepsN++}cards+=n;
+    const h=has&&sv>0?Math.max(4,Math.min(100,sv/100)):0;
+    return `<div class="wk ${d===t?'today':''} ${fut?'fut':''}"><span class="bar"><i class="${has&&sv>=10000?'ok':''}" style="height:${h}%"></i></span><span class="st">${has?(sv>=10000?'1만+':sv===0?'0':(sv/1000).toFixed(1)+'k'):'–'}</span><span class="g ${v.gym?'on':''}"></span><span class="dl">${'월화수목금토일'[i]}</span></div>`}).join('');
   return `<div class="card"><h3>이번 주 <span class="muted">운동 ${gym}일 · 평균 ${stepsN?Math.round(stepsSum/stepsN).toLocaleString():'–'}보 · 카드 ${cards}장</span></h3><div class="week">${cols}</div><div class="legend"><span><i style="background:var(--mint)"></i>만보</span><span><i style="background:var(--ink)"></i>운동한 날</span></div></div>`;
 }
 function wordOfDay(){if(!S.cards.length)return null;const t=ymd();
@@ -629,13 +633,13 @@ function glanceCard(){
   const waits=allItems().filter(x=>isStale(x,t));
   if(waits.length&&!waits.every(x=>S._shown?.has(x.id)))rows.push(`<button class="gl" data-tab-go="tasks" data-seg="stale"><span><i class="gi">⏳</i>재촉할 때 된 답 대기</span><b>${waits.length}건</b></button>`);
   const L=S.lotto?.current;if(L?.date){const n=daysBetween(t,L.date);if(n>=0)rows.push(`<button class="gl" data-tab-go="lotto"><span><i class="gi">🎱</i>로또 ${L.round}회 추첨</span><b>${n===0?'오늘':`D-${n}`}</b></button>`)}
-  const ib=S.inbody?.records||[],last=ib[ib.length-1],prev=ib[ib.length-2];
+  const ib=(S.inbody?.records||[]).filter(r=>r.date&&num(r.weight)!=null).sort((a,b)=>a.date.localeCompare(b.date)),last=ib[ib.length-1],prev=ib[ib.length-2];
   if(last)rows.push(`<button class="gl" data-tab-go="health"><span><i class="gi">⚖️</i>최근 체중 ${(+last.weight).toFixed(1)}kg${prev?` <span class="muted">(${fmtDelta(last.weight-prev.weight)})</span>`:''}</span><b>${S.inbody.next?esc(String(S.inbody.next).split('·')[0].trim())+' 측정':''}</b></button>`);
   rows.push(`<button class="gl" data-act="study" data-deck="all"><span><i class="gi">🔥</i>연속 학습</span><b>${streak()}일</b></button>`);
   return `<div class="card"><h3>한눈에</h3>${rows.join('')}</div>`;
 }
-function soonRows(){const t=ymd();S._shown=new Set();const soon=(S.tasks?.tasks||[]).filter(x=>x.due&&x.lv!=='done'&&daysBetween(t,x.due)<=7).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,2);
-  const waits=allItems().filter(x=>x.lv==='wait').sort((a,b)=>(a.since||'').localeCompare(b.since||'')).slice(0,Math.max(0,3-soon.length));
+function soonRows(){const t=ymd();S._shown=new Set();const soon=allItems().filter(x=>x.due&&x.lv!=='wait'&&daysBetween(t,x.due)<=7).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,2);
+  const waits=allItems().filter(x=>x.lv==='wait'&&!soon.some(y=>y.id===x.id)).sort((a,b)=>(a.since||'').localeCompare(b.since||'')).slice(0,Math.max(0,3-soon.length));
   return soon.concat(waits).map(x=>(S._shown.add(x.id),`<div class="nowtask"><button class="tx" data-id="${esc(x.id)}" data-kind="${x.kind||'task'}" data-act="open-task">${x.lv==='wait'?'⏳ ':'📌 '}${esc(x.text)} <span class="muted">${x.due?esc(dueLabel(x.due)):x.since?daysBetween(x.since,t)+'일째 대기':''}</span></button></div>`)).join('')}
 function dueLabel(due){const n=daysBetween(ymd(),due);return n<0?`${-n}일 지남`:n===0?'오늘까지':`D-${n}`}
 const MB=()=>`<button class="icon-btn memo-btn" data-act="memo" aria-label="메모 쓰기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`;
@@ -706,10 +710,10 @@ function cardSheet(id){
 const HM={weight:['체중','kg',true],fatKg:['체지방량','kg',true],muscle:['골격근','kg',false],fatPct:['체지방률','%',true]};
 const n1=v=>(Math.round(v*10)/10).toFixed(1);
 function trendChart(R,k){
-  const pts=R.filter(r=>r[k]!=null);if(pts.length<2)return'<div class="muted">측정이 2번 이상 쌓이면 그래프가 보여요</div>';
+  const pts=R.filter(r=>num(r[k])!=null).map(r=>({...r,[k]:num(r[k])}));if(pts.length<2)return'<div class="muted">측정이 2번 이상 쌓이면 그래프가 보여요</div>';
   const W=340,H=170,pl=8,pr=8,pt=26,pb=26;const vs=pts.map(r=>+r[k]);let mn=Math.min(...vs),mx=Math.max(...vs);const pad=(mx-mn)*.25||1;mn-=pad;mx+=pad;
   const x=i=>pl+i*(W-pl-pr)/(pts.length-1),y=v=>pt+(mx-v)/(mx-mn)*(H-pt-pb);
-  const good=HM[k][2]?vs.at(-1)<=vs[0]:vs.at(-1)>=vs[0],col=good?'var(--mint)':'var(--red)';
+  const dv=Math.round((vs.at(-1)-vs[0])*10)/10,col=dv===0?'var(--ink2)':(HM[k][2]?dv<0:dv>0)?'var(--mint)':'var(--red)';
   const line=pts.map((r,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(+r[k]).toFixed(1)).join(' ');
   const area=line+` L${x(pts.length-1).toFixed(1)} ${H-pb} L${x(0).toFixed(1)} ${H-pb} Z`;
   const showLbl=i=>pts.length<=6||i===0||i===pts.length-1||i===vs.indexOf(Math.min(...vs))||i===vs.indexOf(Math.max(...vs));
@@ -724,10 +728,10 @@ function trendChart(R,k){
   </svg>`;
 }
 function stepsChart(mon,dim,today){
-  const W=340,H=92,pb=16,bw=(W)/dim;let bars='';const goal=10000,top=Math.max(goal*1.3,...Array.from({length:dim},(_,i)=>+(S.daily[`${mon}-${pad(i+1)}`]?.steps)||0));
+  const W=340,H=92,pb=16,bw=(W)/dim;let bars='';const goal=10000,top=Math.max(goal*1.3,...Array.from({length:dim},(_,i)=>num(S.daily[`${mon}-${pad(i+1)}`]?.steps)||0));
   const y=v=>(H-pb)-(v/top)*(H-pb-4);
-  for(let i=0;i<dim;i++){const k=`${mon}-${pad(i+1)}`,v=S.daily[k]?.steps;const has=v!=null&&v!=='';const h=has?Math.max(2,(H-pb)-y(+v)):0;
-    bars+=`<rect x="${(i*bw+bw*.18).toFixed(1)}" y="${has?y(+v).toFixed(1):H-pb-2}" width="${(bw*.64).toFixed(1)}" height="${has?h.toFixed(1):2}" rx="2" class="${!has?'na':+v>=goal?'ok':'lo'}${k===today?' td':''}"/>`;
+  for(let i=0;i<dim;i++){const k=`${mon}-${pad(i+1)}`,v=num(S.daily[k]?.steps);const has=v!=null;const h=has?(H-pb)-y(v):0;
+    bars+=`<rect x="${(i*bw+bw*.18).toFixed(1)}" y="${has&&v>0?y(v).toFixed(1):H-pb-2}" width="${(bw*.64).toFixed(1)}" height="${has&&v>0?h.toFixed(1):2}" rx="2" class="${!has?'na':+v>=goal?'ok':'lo'}${k===today?' td':''}"/>`;
     if(i===0||(i+1)%5===0)bars+=`<text x="${(i*bw+bw/2).toFixed(1)}" y="${H-3}" text-anchor="middle" class="dl">${i+1}</text>`}
   return `<svg class="schart" viewBox="0 0 ${W} ${H}" role="img" aria-label="이달 걸음 수"><line x1="0" x2="${W}" y1="${y(goal).toFixed(1)}" y2="${y(goal).toFixed(1)}" class="goal"/><text x="${W}" y="${(y(goal)-4).toFixed(1)}" text-anchor="end" class="dl">1만</text>${bars}</svg>`;
 }
@@ -736,23 +740,29 @@ function viewHealth(){
   const today=ymd(),mon=today.slice(0,7),d0=new Date(mon+'-01T00:00:00');
   const dim=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate();
   const prevMon=ymd(new Date(d0.getFullYear(),d0.getMonth()-1,1)).slice(0,7);
-  const mstat=m=>{const E=Object.entries(S.daily).filter(([d])=>d.startsWith(m)).map(([,v])=>v);const st=E.map(v=>v.steps).filter(v=>v!=null&&v!=='').map(Number);
+  const dayN=+today.slice(8);const mstat=(m,upto=31)=>{const E=Object.entries(S.daily).filter(([d])=>d.startsWith(m)&&+d.slice(8)<=upto).map(([,v])=>v);const st=E.map(v=>num(v.steps)).filter(v=>v!=null);
     return{gym:E.filter(v=>v.gym).length,drink:E.filter(v=>v.drink).length,goal:st.filter(v=>v>=10000).length,avg:st.length?Math.round(st.reduce((a,b)=>a+b,0)/st.length):null,n:E.length}};
-  const M=mstat(mon),PM=mstat(prevMon);
-  const md=(a,b,goodUp=true)=>b==null||!PM.n||a==null?'':`<span class="dlt ${a===b?'':(a>b)===goodUp?'good':'bad'}">지난달 ${a===b?'같음':(a>b?'+':'')+(typeof a==='number'&&a>999?(a-b).toLocaleString():a-b)}</span>`;
+  const M=mstat(mon),PM=mstat(prevMon,dayN);
+  const md=(a,b,goodUp=true)=>b==null||!PM.n||a==null?'':`<span class="dlt ${a===b?'':(a>b)===goodUp?'good':'bad'}">지난달 ${dayN}일까지 ${a===b?'같음':(a>b?'+':'')+(typeof a==='number'&&a>999?(a-b).toLocaleString():a-b)}</span>`;
   let cal=['일','월','화','수','목','금','토'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="d x"></div>'.repeat(d0.getDay());
   for(let i=1;i<=dim;i++){const k=`${mon}-${pad(i)}`,v=S.daily[k]||{};cal+=`<div class="d ${v.gym?'gym':''} ${k===today?'today':''} ${k>today?'fut':''}">${i}<span class="dots">${v.drink?'<i class="dr"></i>':''}${v.steps>=10000?'<i class="st"></i>':''}</span></div>`}
-  const hk=HM[S.hMetric]?S.hMetric:'fatKg';
+  const hasN=k=>R.filter(r=>num(r[k])!=null).length>=2;const hk=HM[S.hMetric]&&hasN(S.hMetric)?S.hMetric:['fatKg','weight','muscle','fatPct'].find(hasN)||'weight';
   // 몸 변화 요약
   let hero='';
-  if(L&&F&&F!==L){const df=L.fatKg-F.fatKg,dm=L.muscle-F.muscle,dw=L.weight-F.weight;
-    const msg=df<0&&dm>=0?'지방은 빠지고 근육은 지켰어요':df<0&&dm<0?'지방이 빠졌지만 근육도 조금 줄었어요':df>=0&&dm>0?'근육이 늘었고 지방은 그대로예요':'지방이 늘었어요';
-    const big=(l,v,goodDown)=>`<div class="bc"><div class="l">${l}</div><div class="v ${v===0?'':(v<0)===goodDown?'good':'bad'}">${v>0?'+':v<0?'−':''}${n1(Math.abs(v))}<small>kg</small></div></div>`;
+  const firstV=k=>R.find(r=>num(r[k])!=null),lastV=k=>[...R].reverse().find(r=>num(r[k])!=null);
+  const chg=k=>{const a=firstV(k),b=lastV(k);if(!a||!b||a===b)return null;return Math.round((num(b[k])-num(a[k]))*10)/10};
+  if(L&&F&&F!==L){const df=chg('fatKg'),dm=chg('muscle'),dw=chg('weight');
+    const tr=v=>v==null?null:v<0?-1:v>0?1:0;const f=tr(df),m=tr(dm);
+    const msg=f==null||m==null?(dw==null?'측정이 더 쌓이면 변화가 보여요':dw<0?`체중이 ${n1(-dw)}kg 줄었어요`:dw>0?`체중이 ${n1(dw)}kg 늘었어요`:'체중이 그대로예요')
+      :f<0&&m>0?'지방은 빠지고 근육은 늘었어요':f<0&&m===0?'지방은 빠지고 근육은 지켰어요':f<0&&m<0?'지방이 빠졌지만 근육도 조금 줄었어요'
+      :f===0&&m>0?'근육이 늘었고 지방은 그대로예요':f===0&&m===0?'지방·근육 모두 그대로예요':f===0&&m<0?'지방은 그대로, 근육이 조금 줄었어요'
+      :m>0?'근육과 지방이 함께 늘었어요':'지방이 늘었어요';
+    const big=(l,v,goodDown)=>v==null?'':`<div class="bc"><div class="l">${l}</div><div class="v ${v===0?'':(v<0)===goodDown?'good':'bad'}">${v>0?'+':v<0?'−':''}${n1(Math.abs(v))}<small>kg</small></div></div>`;
     hero=`<div class="card hhero"><div class="hk">${+F.date.slice(5,7)}/${+F.date.slice(8)} → ${+L.date.slice(5,7)}/${+L.date.slice(8)} · ${R.length}회 측정</div><div class="hm">${msg}</div>
       <div class="bigs">${big('체지방량',df,true)}${big('골격근',dm,false)}${big('체중',dw,true)}</div></div>`}
-  const tile=(l,k,unit,goodDown,dec=1)=>{const v=L?.[k];if(v==null)return'';const p=P?.[k];const dv=p!=null?v-p:null;
+  const tile=(l,k,unit,goodDown,dec=1)=>{const v=num(L?.[k]);if(v==null)return'';const p=num(P?.[k]);const dv=p!=null?v-p:null;
     return `<div class="tl"><div class="l">${l}</div><div class="v">${dec?n1(+v):(+v).toLocaleString()}<small>${unit}</small></div>${dv!=null&&goodDown!=null?`<div class="dlt ${Math.abs(dv)<0.05?'':(dv<0)===goodDown?'good':'bad'}">${Math.abs(dv)<0.05?'변화 없음':fmtDelta(dv,unit==='%'?'%p':unit)}</div>`:dv!=null?`<div class="dlt">${fmtDelta(dv,unit)}</div>`:'<div class="dlt">&nbsp;</div>'}</div>`};
-  const extra=[L?.score!=null?tile('인바디 점수','score','점',false,0):'',L?.visceral!=null?tile('내장지방 레벨','visceral','',true,0):'',L?.whr!=null?`<div class="tl"><div class="l">복부지방률</div><div class="v">${L.whr}</div><div class="dlt">&nbsp;</div></div>`:'',L?.bmr!=null?tile('기초대사량','bmr','kcal',null,0):'',L?.bmi!=null?tile('BMI','bmi','',true):''].join('');
+  const extra=[L?.score!=null?tile('인바디 점수','score','점',false,0):'',L?.visceral!=null?tile('내장지방 레벨','visceral','',true,0):'',num(L?.whr)!=null?`<div class="tl"><div class="l">복부지방률</div><div class="v">${num(L.whr)}</div><div class="dlt">&nbsp;</div></div>`:'',L?.bmr!=null?tile('기초대사량','bmr','kcal',null,0):'',L?.bmi!=null?tile('BMI','bmi','',true):''].join('');
   const dd=S.daily[today]||{};
   return `<header class="top"><div><div class="sub">인바디 ${R.length}회${S.inbody?.device?' · '+esc(S.inbody.device):''}</div><h1>건강</h1></div>${MB()}${RB()}</header>
   ${hero}
@@ -769,7 +779,7 @@ function viewHealth(){
   :`<div class="card"><div class="empty">인바디 기록이 없어요</div><button class="btn ghost" data-act="ib-toggle">＋ 인바디 결과 입력</button><div id="ibform" hidden><div class="form" style="margin-top:10px"><label>측정일<input id="ib-date" type="date" value="${today}"></label><label>체중 kg<input id="ib-w" inputmode="decimal"></label><label>골격근 kg<input id="ib-m" inputmode="decimal"></label><label>체지방률 %<input id="ib-f" inputmode="decimal"></label></div><button class="btn" data-act="ib-save" style="margin-top:10px">저장</button></div></div>`}
   <div class="card"><h3>오늘 체크인 <span class="muted">${d0.getMonth()+1}/${new Date().getDate()}</span></h3><div class="checkin">
       <button class="ck ${dd.gym?'on':''}" data-act="gym"><span class="e">🏋️</span><span class="l">운동</span><span class="v">${dd.gym?'했음':'안 함'}</span></button>
-      <label class="ck ${dd.steps?'on':''}"><span class="e">👟</span><span class="l">걸음 수</span><input id="steps" inputmode="numeric" pattern="[0-9]*" placeholder="입력" value="${dd.steps??''}"></label>
+      <label class="ck ${num(dd.steps)!=null?'on':''}"><span class="e">👟</span><span class="l">걸음 수</span><input id="steps" inputmode="numeric" pattern="[0-9]*" placeholder="입력" value="${num(dd.steps)??''}"></label>
       <button class="ck drink ${dd.drink?'on':''}" data-act="drink"><span class="e">🍺</span><span class="l">음주</span><span class="v">${dd.drink?'마심':dd.drink===false?'안 마심':'—'}</span></button></div>
     ${S.inbody?.checkinNote?`<div class="muted" style="margin-top:8px">${esc(S.inbody.checkinNote)}</div>`:''}</div>
   <div class="card"><h3>${d0.getMonth()+1}월 활동</h3>
@@ -913,20 +923,20 @@ function viewLotto(){
   }
   const R=L.reviews||[];
   if(R.length){
-    const detail=r=>{const hits=new Set(r.n),prof=r.win-r.cost;
+    const detail=r=>{const hits=new Set(r.n||[]),win=num(r.win)||0,cost=num(r.cost)||0,prof=win-cost;
+      if(!Array.isArray(r.n))return `<div class="lt-rev"><div style="font-size:15px">${Object.keys(r.ranks||{}).length?Object.entries(r.ranks).map(([k,v])=>`${k}등 ${v}장`).join(' · '):'당첨 없음'} <span class="muted">구매 ${won(cost)} · 당첨 ${won(win)}</span></div></div>`;
       return `<div class="lt-rev">
-        <div class="lt-balls">${r.n.map(n=>`<span class="lt-ball ${ballC(n)}">${n}</span>`).join('')}<span class="muted">+</span><span class="lt-ball ${ballC(r.b)}">${r.b}</span></div>
-        <div style="margin:12px 0 4px;font-size:15px"><b>${Object.keys(r.ranks).length?Object.entries(r.ranks).map(([k,v])=>`${k}등 ${v}장`).join(' · '):'당첨 없음'}</b>${r.pending?` <span class="muted">(지급액 발표 전 ${r.pending}장 · 0원으로 계산 중)</span>`:''} <span class="muted">구매 ${won(r.cost)} · 당첨 ${won(r.win)} · <span style="color:${prof>=0?'var(--mint-d)':'var(--red)'}">${prof>=0?'+':''}${won(prof)}원</span></span></div>
-        ${r.groups.map((g,gi)=>`<details data-open="r${r.round}-${gi}"${S.ltOpen['r'+r.round+'-'+gi]?' open':''}><summary class="lt-hist"><span>${esc(g.t)} <span class="muted">${g.l.length}줄</span></span><span class="muted">최고 ${g.best}개 ›</span></summary>${g.l.map(([line,m,rk])=>`<div class="lt-line"><span>${line.map(n=>hits.has(n)?`<b class="h">${p2(n)}</b>`:p2(n)).join(' ')}</span><span class="m ${rk?'w':''}">${m}개${rk?` · ${rk}등`:''}</span></div>`).join('')}</details>`).join('')}
+        <div class="lt-balls">${r.n.map(n=>`<span class="lt-ball ${ballC(n)}">${n}</span>`).join('')}<span class="muted">+</span>${r.b!=null?`<span class="lt-ball ${ballC(r.b)}">${r.b}</span>`:''}</div>
+        <div style="margin:12px 0 4px;font-size:15px"><b>${Object.keys(r.ranks||{}).length?Object.entries(r.ranks).map(([k,v])=>`${k}등 ${v}장`).join(' · '):'당첨 없음'}</b>${r.pending?` <span class="muted">(지급액 발표 전 ${r.pending}장 · 0원으로 계산 중)</span>`:''} <span class="muted">구매 ${won(cost)} · 당첨 ${won(win)} · <span style="color:${prof>=0?'var(--mint-d)':'var(--red)'}">${prof>=0?'+':''}${won(prof)}원</span></span></div>
+        ${(r.groups||[]).map((g,gi)=>`<details data-open="r${r.round}-${gi}"${S.ltOpen['r'+r.round+'-'+gi]?' open':''}><summary class="lt-hist"><span>${esc(g.t)} <span class="muted">${g.l.length}줄</span></span><span class="muted">최고 ${g.best}개 ›</span></summary>${g.l.map(([line,m,rk])=>`<div class="lt-line"><span>${line.map(n=>hits.has(n)?`<b class="h">${p2(n)}</b>`:p2(n)).join(' ')}</span><span class="m ${rk?'w':''}">${m}개${rk?` · ${rk}등`:''}</span></div>`).join('')}</details>`).join('')}
       </div>`};
     // 회차와 날짜만 먼저. 누른 회차만 펼침(이번 방문 동안만)
     h+=`<div class="card"><h3>회차별 결과 <span class="muted">누른 회차만 열려요</span></h3>
       ${R.map(x=>{const o=!!S.ltShow[x.round];return`<button class="lt-rrow${o?' on':''}" data-act="lt-open" data-r="${x.round}" aria-expanded="${o}"><span><b>${x.round}회</b> <span class="muted">${esc(x.date||'')}</span></span><span class="muted">${o?'접기 ‹':'결과 열기 ›'}</span></button>${o?detail(x):''}`}).join('')}
       <div class="muted" style="margin-top:8px">당첨금은 세후 · ${esc(L.built)} 기준</div></div>`;
-    const T=L.total,tp=T.win-T.cost,P=L.prior;
-    if(!S.ltShow.total)h+=`<button class="btn ghost lt-totbtn" data-act="lt-total">전체 손익 보기</button>`;
-    else{const all=P?tp+(P.wins||0)-P.cost:tp;
-      h+=`<div class="card"><h3>전체 손익 ${P?`<span class="muted">약 ${Math.round(P.weeks/52)}년</span>`:''}<button class="link" data-act="lt-total" style="float:right">접기</button></h3>
+    if(!S.ltShow.total)h+=`<button class="btn ghost lt-totbtn" data-act="lt-total" aria-expanded="false">전체 손익 보기</button>`;
+    else{const T0=L.total||{},Tc=num(T0.cost)??R.reduce((a,x)=>a+(num(x.cost)||0),0),Tw=num(T0.win)??R.reduce((a,x)=>a+(num(x.win)||0),0),T={cost:Tc,win:Tw,rounds:num(T0.rounds)??R.length},tp=Tw-Tc,P0=L.prior,P=P0&&num(P0.cost)!=null?{...P0,cost:num(P0.cost),wins:num(P0.wins)||0,weeks:num(P0.weeks)||0,perWeek:num(P0.perWeek)||0}:null;const all=P?tp+P.wins-P.cost:tp;
+      h+=`<div class="card"><h3>전체 손익 ${P?`<span class="muted">약 ${Math.round(P.weeks/52)}년</span>`:''}<button class="link" data-act="lt-total" aria-expanded="true" style="float:right">전체 손익 접기</button></h3>
         <div style="font-size:28px;font-weight:900;letter-spacing:-.5px;color:${all>=0?'var(--mint-d)':'var(--red)'}">${all>=0?'+':''}${won(all)}원</div>
         ${P?`<div class="lt-hist"><span>기록 전 구매 <span class="muted">(추정 ${won(P.perWeek)}원 × ${P.weeks}주)</span></span><span>−${won(P.cost)}</span></div>`:''}
         ${P?.wins?`<div class="lt-hist"><span>기록 전 당첨</span><span>+${won(P.wins)}</span></div>`:''}
@@ -1006,6 +1016,7 @@ function render(){
   const v={today:viewToday,tasks:viewTasks,cards:viewCards,health:viewHealth,lotto:viewLotto}[S.tab]||viewToday;
   const y=window.scrollY,focusId=document.activeElement?.id,sel=document.activeElement?.selectionStart;
   $('#app').innerHTML=v();
+  {const on=$('#app .seg button.on');if(on){const sg=on.parentElement;const l=on.offsetLeft,r=l+on.offsetWidth;if(l<sg.scrollLeft||r>sg.scrollLeft+sg.clientWidth)sg.scrollLeft=Math.max(0,l-16)}}
   $$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
   const urg=urgentItems().length;const bt=$('#bdg-today');bt.hidden=!urg;bt.textContent=urg;
   const memoN=(S.inbox||[]).length+S.memoQ.length;const bk=$('#bdg-tasks');bk.hidden=true;
@@ -1035,7 +1046,7 @@ document.addEventListener('click',async e=>{
   else if(act==='nightday'){S.nightDay=a.dataset.d;render()}
   else if(act==='gym-undo'){setDaily(today,{gym:false});render();toast('운동 기록을 지웠어요')}
   else if(act==='open-task'){taskSheet(a.dataset.id,a.dataset.kind)}
-  else if(act==='steps-open'){S.nightDay=null;S.forceNight=true;render()}
+  else if(act==='steps-open'){S.nightDay=ymd();S.forceNight=true;render()}
   else if(act==='card-req'){const w=a.dataset.w;S.memoQ.push({id:memoId(),text:`[카드 요청] ${w}`,at:new Date().toISOString()});save('memoQ');S.cardReq=(S.cardReq||[]).concat(w);render();if(token())flushAll().then(()=>toast('카드 요청 접수 · 다음 출근길 복습에 들어가요'),()=>toast('폰에 보관 · 연결되면 보내요'));else toast('폰에 저장했어요')}
   else if(act==='drink'){const v=(S.daily[today]||{}).drink;setDaily(today,{drink:v===false?true:false});render()}
   else if(act==='settings')settingsSheet();
@@ -1080,8 +1091,9 @@ function loadCards(j){if(j&&j.cards){S.cards=j.cards.map((c,i)=>({...c,ord:i}));
   render();
   let lastDay=ymd();setInterval(()=>{if(ymd()!==lastDay){lastDay=ymd();render()}},30000);
   if(token())syncAll(true);
-  addEventListener('pagehide',()=>{S.ltShow={}});addEventListener('pageshow',e=>{if(e.persisted){S.ltShow={};render()}});
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){S.ltShow={};if(S.tab==='lotto')render()}if(document.visibilityState==='visible'){S.forceNight=false;render();if(token()&&(!S.synced||Date.now()-new Date(S.synced)>120000))syncAll(true)}});
+  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.task[role=button]')){e.preventDefault();e.target.click()}});
+addEventListener('pagehide',()=>{S.ltShow={};if(S.tab==='lotto')render()});addEventListener('pageshow',e=>{if(e.persisted){S.ltShow={};render()}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){S.ltShow={};if(S.tab==='lotto')render()}if(document.visibilityState==='visible'){S.forceNight=false;S.nightDay=null;render();if(token()&&(!S.synced||Date.now()-new Date(S.synced)>120000))syncAll(true)}});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
