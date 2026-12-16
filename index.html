@@ -318,6 +318,14 @@ nav.tabs button svg{transition:background .15s}
 .bb-stb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}.bb-stb button{padding:7px 0;border-radius:10px;background:var(--soft);font-size:12px;font-weight:700;color:var(--ink2)}.bb-stb button.on{background:var(--ink);color:var(--bg)}
 .bb-g.st-na{opacity:.55}.bb-g details summary{font-size:12.5px;color:var(--ink3);cursor:pointer;margin-top:6px}.bb-dl p{margin:6px 0;font-size:13px;line-height:1.55}
 .bb-fold>summary{font-size:13px;font-weight:800;color:var(--ink2);margin:16px 2px 8px;cursor:pointer}
+.ecal{padding:14px 12px}.ecal-h{justify-content:flex-start;gap:6px;margin-bottom:8px}.ecal-h b{font-size:16px;flex:1;text-align:center}.ecal-h button{width:36px;height:32px;border-radius:10px;background:var(--soft);font-size:18px;font-weight:700;color:var(--ink2)}.ecal-h .ecal-t{width:auto;padding:0 10px;font-size:12px}
+.ecal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.ecal-g .ech{text-align:center;font-size:11px;color:var(--ink3);font-weight:700;padding:2px 0 4px}
+.ecd{min-height:54px;border-radius:10px;display:flex;flex-direction:column;align-items:center;padding:4px 1px 3px;gap:2px;min-width:0}.ecd .n{font-size:13px;font-weight:700;width:24px;height:24px;line-height:24px;border-radius:50%;text-align:center}
+.ecd.today .n{background:var(--mint);color:#fff}.ecd.sel{background:var(--soft)}.ecd.sun .n,.ech.sun{color:var(--red)}.ecd.sat .n,.ech.sat{color:var(--blue)}.ecd.today .n{color:#fff}
+.ecd .dots{display:flex;gap:2px;height:5px}.ecd .dots i{width:5px;height:5px;border-radius:50%}.ecd .dots i.ev{background:var(--blue)}.ecd .dots i.due{background:var(--amber)}.ecd .dots i.baby{background:var(--mint)}
+.ecd .lb{font-size:9.5px;color:var(--ink2);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:clip;letter-spacing:-.03em}
+.cal-it{display:flex;gap:8px;width:100%;text-align:left;padding:9px 0;border-top:1px solid var(--line);font-size:14px;align-items:flex-start}.card h3+.cal-it,.cdl+.cal-it{border-top:0}.cal-it .ci{flex:none}.cal-it .ct{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.cal-day+.cal-day{border-top:1px solid var(--line);margin-top:4px;padding-top:6px}.cdl{font-size:12px;font-weight:800;color:var(--ink2);margin-top:2px}
 </style>
 </head>
 <body>
@@ -325,10 +333,10 @@ nav.tabs button svg{transition:background .15s}
 
 <nav class="tabs"><div class="in">
   <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>오늘<span class="badge" id="bdg-today" hidden></span></button>
-  <button data-tab="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>할일<span class="badge" id="bdg-tasks" hidden></span></button>
-  <button data-tab="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="15" rx="2.5"/><path d="M7 3h11.5A2.5 2.5 0 0 1 21 5.5V17"/></svg>카드<span class="badge" id="bdg-cards" hidden></span></button>
+  <button data-tab="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>일정<span class="badge" id="bdg-tasks" hidden></span></button>
+  <button data-tab="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="15" rx="2.5"/><path d="M7 3h11.5A2.5 2.5 0 0 1 21 5.5V17"/></svg>학습<span class="badge" id="bdg-cards" hidden></span></button>
   <button data-tab="health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>건강</button>
-  <button data-tab="lotto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>로또<span class="badge" id="bdg-lotto" hidden></span></button>
+  <button data-tab="lotto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>복권<span class="badge" id="bdg-lotto" hidden></span></button>
   <button data-tab="baby"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M9 12h.01M15 12h.01M9.5 16a3.5 3.5 0 0 0 5 0M12 5c0-2 2-2.5 2-2.5"/></svg>육아<span class="badge" id="bdg-baby" hidden></span></button>
 </div></nav>
 
@@ -373,17 +381,18 @@ const S={
   tab:ls.get('hub-tab','today'), baby:ls.get('hub-baby',null), bbQ:ls.get('hub-bb-q',{}), bbSub:'',
   board:ls.get('hub-board',null), lotto:ls.get('hub-lotto',null), ltMk:ls.get('hub-lotto-mk',{}), ltOpen:ls.get('hub-lotto-open',{}), ltSeen:ls.get('hub-lotto-seen',{}), ltShow:{}, tasks:ls.get('hub-tasks',null), inbody:ls.get('hub-inbody',null),
   inbox:ls.get('hub-inbox',[]), daily:ls.get('hub-daily',{}), synced:ls.get('hub-synced',''), syncErr:'',
-  cards:[], srs:ls.get('hub-srs',{}), log:ls.get('hub-studylog',{}), taskSeg:'focus', dictQ:'', dictDeck:'all',
+  cards:[], srs:ls.get('hub-srs',{}), log:ls.get('hub-studylog',{}), taskSeg:'cal', events:ls.get('hub-events',null), evQ:ls.get('hub-ev-q',[]), calMon:'', calDay:'', dictQ:'', dictDeck:'all',
   memoQ:ls.get('hub-memo-q',[]), dailyDirty:ls.get('hub-daily-dirty',{}), ibQ:ls.get('hub-ib-q',[]), doneQ:ls.get('hub-done-q',[]), seq:ls.get('hub-seq',0),
 };
-const save=k=>ls.set({ltOpen:'hub-lotto-open',lotto:'hub-lotto',ltMk:'hub-lotto-mk',ltSeen:'hub-lotto-seen',board:'hub-board',tasks:'hub-tasks',inbody:'hub-inbody',inbox:'hub-inbox',daily:'hub-daily',srs:'hub-srs',log:'hub-studylog',memoQ:'hub-memo-q',dailyDirty:'hub-daily-dirty',ibQ:'hub-ib-q',doneQ:'hub-done-q',seq:'hub-seq',baby:'hub-baby',bbQ:'hub-bb-q'}[k],S[k]);
+const save=k=>ls.set({ltOpen:'hub-lotto-open',lotto:'hub-lotto',ltMk:'hub-lotto-mk',ltSeen:'hub-lotto-seen',board:'hub-board',tasks:'hub-tasks',inbody:'hub-inbody',inbox:'hub-inbox',daily:'hub-daily',srs:'hub-srs',log:'hub-studylog',memoQ:'hub-memo-q',dailyDirty:'hub-daily-dirty',ibQ:'hub-ib-q',doneQ:'hub-done-q',seq:'hub-seq',baby:'hub-baby',bbQ:'hub-bb-q',events:'hub-events',evQ:'hub-ev-q'}[k],S[k]);
 
 async function syncAll(quiet){
   if(!token()){S.syncErr='토큰 없음';render();return}
   let flushErr=null;
   try{await flushAll()}catch(e){flushErr=e}
   try{
-    const [b,t,i,inbox,lt,bb]=await Promise.all([getJson('board.json'),getJson('tasks.json'),getJson('health/inbody.json'),listDir('inbox'),getJson('lotto.json'),getJson('baby.json')]);
+    const [b,t,i,inbox,lt,bb,ev]=await Promise.all([getJson('board.json'),getJson('tasks.json'),getJson('health/inbody.json'),listDir('inbox'),getJson('lotto.json'),getJson('baby.json'),getJson('events.json')]);
+    if(ev.data){S.events=ev.data;save('events')}
     if(bb.data){const pg={...(bb.data.pg||{})};for(const[k,v]of Object.entries(S.bbQ)){if(v)pg[k]=v;else delete pg[k]}S.baby={...bb.data,pg};save('baby')}
     if(!t.data&&!b.data){const e=new Error('저장소 접근 불가');e.status=404;throw e}
     if(lt.data){S.lotto=lt.data;save('lotto')}
@@ -403,12 +412,12 @@ async function syncAll(quiet){
   render();
 }
 function errLabel(e){return e.status===401?'토큰 확인 필요':e.status===403?'권한 부족·호출 제한':e.status===404?'저장소 접근 불가':e.status?'전송 실패 '+e.status:'오프라인'}
-function pendingN(){return S.memoQ.length+S.ibQ.length+S.doneQ.length+Object.keys(S.dailyDirty).length+Object.keys(S.bbQ).length}
+function pendingN(){return S.memoQ.length+S.ibQ.length+S.doneQ.length+Object.keys(S.dailyDirty).length+Object.keys(S.bbQ).length+S.evQ.length}
 /* 전송: 한 번에 하나만 돌고, 성공한 항목만 대기열에서 뺀다. 한 건 실패해도 나머지는 계속. */
 let flushing=null,flushAgain=false;
 function flushAll(){if(flushing){flushAgain=true;return flushing}
   flushing=(async()=>{let err=null;do{flushAgain=false;
-    for(const f of [flushMemos,flushDaily,flushInbody,flushDone,flushBaby]){try{await f()}catch(e){err=err||e}}
+    for(const f of [flushMemos,flushDaily,flushInbody,flushDone,flushBaby,flushEvents]){try{await f()}catch(e){err=err||e}}
   }while(flushAgain);if(err)throw err})().finally(()=>{flushing=null});return flushing}
 async function flushMemos(){
   for(const m of [...S.memoQ]){
@@ -475,6 +484,7 @@ function allItems(){
   (b.system||[]).forEach((x,i)=>T.push({id:'s'+i,lv:'sys',project:'시스템',text:x.text,state:x.state,kind:'board'}));
   (S.inbox||[]).forEach(m=>T.push({id:m.id,lv:'memo',project:'메모',text:m.text,at:m.at,kind:'memo'}));
   S.memoQ.forEach(m=>T.push({id:m.id,lv:'memo',project:'메모',text:m.text,at:m.at,kind:'memo',pending:1}));
+  babyItems().forEach(x=>{let lv='todo';if(x.due&&daysBetween(today,x.due)<=1)lv=daysBetween(today,x.due)<0?'urgent':'today';else if(x.due&&daysBetween(today,x.due)<=7)lv='today';T.push({...x,lv})});
   return T.sort((a,b)=>(LVORDER[a.lv]-LVORDER[b.lv])||String(a.due||'9').localeCompare(String(b.due||'9')));
 }
 const urgentItems=()=>allItems().filter(t=>t.lv==='urgent');
@@ -622,6 +632,7 @@ function viewToday(){
   ${urg.length&&!['lunch','work'].includes(sl)?`<button class="alert" data-tab-go="tasks" data-seg="urgent" style="width:100%;text-align:left"><span>🚨</span><div><b>긴급 ${urg.length}건</b><div class="list">${urg.slice(0,2).map(t=>`<div>· ${esc(t.text)}</div>`).join('')}</div></div></button>`:''}
   ${main}
   ${ltNudge()}
+  ${calTodayCard()}
   ${rings}
   ${weekCard()}
   ${wordCard()}
@@ -671,10 +682,11 @@ function monthCount(k){const m=ymd().slice(0,7);return Object.entries(S.daily).f
 /* ============ 화면: 할일 ============ */
 function viewTasks(){
   const all=allItems();
-  const segs=[['focus','긴급·오늘',t=>['urgent','today','doing'].includes(t.lv)],['urgent','긴급',t=>t.lv==='urgent'],['stale','재촉할 대기',t=>isStale(t)],['wait','대기',t=>t.lv==='wait'],['todo','할일',t=>t.lv==='todo'],['decide','결정 필요',t=>t.lv==='decide'],['memo','메모',t=>t.lv==='memo'],['sys','시스템',t=>t.lv==='sys'],['all','전체',()=>true],['proj','프로젝트',null]];
+  const segs=[['cal','달력',null],['focus','긴급·오늘',t=>['urgent','today','doing'].includes(t.lv)],['urgent','긴급',t=>t.lv==='urgent'],['stale','재촉할 대기',t=>isStale(t)],['wait','대기',t=>t.lv==='wait'],['todo','할일',t=>t.lv==='todo'],['decide','결정 필요',t=>t.lv==='decide'],['memo','메모',t=>t.lv==='memo'],['sys','시스템',t=>t.lv==='sys'],['all','전체',()=>true],['proj','프로젝트',null]];
   const cur=segs.find(s=>s[0]===S.taskSeg)||segs[0];
   let body;
-  if(cur[0]==='proj'){
+  if(cur[0]==='cal'){body=calView()}
+  else if(cur[0]==='proj'){
     const P=S.board?.projects||[];
     body=`<div class="card">${P.length?P.map(p=>`<div class="proj"><div class="nm">${esc(p.name)} <span class="chip ${p.state==='진행'?'mint':p.state==='보류'?'':'amber'}">${esc(p.state||'')}</span></div>
       ${p.now?`<div class="ln"><b>지금</b> ${esc(p.now)}</div>`:''}${p.next?`<div class="ln"><b>다음</b> ${esc(p.next)}</div>`:''}${p.blocker?`<div class="ln" style="color:var(--red)"><b style="color:var(--red)">막힘</b> ${esc(p.blocker)}</div>`:''}
@@ -688,8 +700,8 @@ function viewTasks(){
         <div class="tiles t3"><button class="tl" data-seg="todo"><div class="l">할일</div><div class="v">${all.filter(cnt('todo')).length}</div></button><button class="tl" data-seg="wait"><div class="l">답 대기</div><div class="v">${all.filter(cnt('wait')).length}</div></button><button class="tl" data-seg="decide"><div class="l">결정 필요</div><div class="v">${all.filter(cnt('decide')).length}</div></button></div></div>
         ${up.length?`<div class="card"><h3>다가오는 마감 <span class="muted">14일 안</span></h3>${up.map(taskRow).join('')}</div>`:''}`}
   }
-  return `<header class="top"><div><div class="sub">Claude · Codex · 현황판에서 모음</div><h1>할일</h1></div>${MB()}${RB()}</header>
-  <div class="seg">${segs.map(s=>{const n=s[2]?all.filter(s[2]).length:(S.board?.projects||[]).length;if((s[0]==='urgent'&&cur[0]!=='urgent')||(s[0]==='stale'&&!n&&cur[0]!=='stale'))return'';return`<button class="${s[0]===cur[0]?'on':''}" data-seg="${s[0]}">${s[1]}<span class="n">${n}</span></button>`}).join('')}</div>
+  return `<header class="top"><div><div class="sub">달력 · 할일 · 대화에서 생긴 일정</div><h1>일정</h1></div>${MB()}${RB()}</header>
+  <div class="seg">${segs.map(s=>{const n=s[0]==='cal'?'':s[2]?all.filter(s[2]).length:(S.board?.projects||[]).length;if((s[0]==='urgent'&&cur[0]!=='urgent')||(s[0]==='stale'&&!n&&cur[0]!=='stale'))return'';return`<button class="${s[0]===cur[0]?'on':''}" data-seg="${s[0]}">${s[1]}<span class="n">${n}</span></button>`}).join('')}</div>
   ${body}<div class="muted" style="text-align:center;padding:4px 0 10px">${syncLabel()}</div>`;
 }
 
@@ -702,7 +714,7 @@ function viewCards(){
   let list=S.cards;if(S.dictDeck!=='all')list=list.filter(c=>inDeck(c,S.dictDeck));
   if(q)list=list.filter(c=>(c.term+' '+c.full+' '+c.say+' '+c.def).toLowerCase().includes(q));
   const shown=q?list.slice(0,60):[];
-  return `<header class="top"><div><div class="sub">마케팅·개발·쿠팡 파트너스 ${S.cards.length}장</div><h1>학습카드</h1></div>${MB()}${RB()}<button class="icon-btn" data-act="study-audio" aria-label="듣기">${SPK}</button></header>
+  return `<header class="top"><div><div class="sub">마케팅·개발·쿠팡 파트너스 ${S.cards.length}장</div><h1>학습</h1></div>${MB()}${RB()}<button class="icon-btn" data-act="study-audio" aria-label="듣기">${SPK}</button></header>
   <div class="card prog3"><div class="pg"><div class="l">외운 카드</div><div class="n">${learned()}<small> / ${S.cards.length}</small></div><div class="pbar"><i style="width:${S.cards.length?Math.round(learned()/S.cards.length*100):0}%"></i></div></div>
   <div class="pg"><div class="l">오늘</div><div class="n">${S.log[today]?.n||0}<small>장</small></div><div class="muted">${due.length+fresh.length?`${due.length+fresh.length}장 남음`:'오늘 몫 끝'}</div></div>
   <div class="pg"><div class="l">연속</div><div class="n">${streak()}<small>일</small></div><div class="muted">${streak()?'🔥 이어가는 중':'오늘 시작'}</div></div></div>
@@ -834,6 +846,7 @@ async function saveMemo(){
 }
 function taskSheet(id,kind){
   const t=allItems().find(x=>x.id===id&&x.kind===kind);if(!t)return;
+  if(kind==='baby'){const t=allItems().find(x=>x.id===id&&x.kind==='baby');if(!t)return;sheet(`<h2 style="word-break:keep-all">${esc(t.text)}</h2><div class="meta" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="chip mint">육아</span>${t.due?`<span class="chip amber">기한 ${esc(t.due)}</span>`:''}</div><div class="muted" style="margin-bottom:14px">${t.bb==='chk'?'건강보험 무료 검진 · 기간 지나면 무료 혜택 끝. 받았으면 아래 버튼.':'육아 탭 지원금 체크에서 온 항목이에요.'}</div><button class="btn" data-act="bb-done" data-id="${esc(id)}" data-st="${t.bb==='chk'?'get':'app'}">${t.bb==='chk'?'받았어요':'신청했어요'}</button><button class="btn ghost" style="margin-top:8px" data-act="bb-goto" data-p="${t.bb==='chk'?'chk':'gov'}">육아 탭에서 보기</button>`);return}
   const canDone=kind==='task'&&token();
   sheet(`<h2 style="word-break:keep-all">${esc(t.text)}</h2>
   <div class="meta" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="chip">${esc(LVNAME[t.lv]||t.lv)}</span>${t.project?`<span class="chip">${esc(t.project)}</span>`:''}${t.due?`<span class="chip amber">기한 ${esc(t.due)}</span>`:''}${t.who?`<span class="chip violet">${esc(t.who)} 답 대기</span>`:''}${t.since?`<span class="chip">${esc(t.since)}부터</span>`:''}</div>
@@ -915,7 +928,7 @@ function ltNudge(){const L=S.lotto;if(!L)return'';const K=kstNow(),dw=K.day,left
   return''}
 function viewLotto(){
   const L=S.lotto;
-  const head=`<header class="top"><div><div class="sub">${esc(S.lotto?.current?.label||'이번 회차')}</div><h1>로또</h1></div>${MB()}${RB()}<button class="icon-btn" data-act="settings" aria-label="설정">${GEAR}</button></header>`;
+  const head=`<header class="top"><div><div class="sub">${esc(S.lotto?.current?.label||'이번 회차')}</div><h1>복권</h1></div>${MB()}${RB()}<button class="icon-btn" data-act="settings" aria-label="설정">${GEAR}</button></header>`;
   if(!L)return head+`<div class="card"><div class="empty">${token()?'로또 기록을 아직 못 받았어요. ⚙️ → 지금 동기화':'⚙️에서 토큰을 연결하면 보여요'}</div></div>`;
   let h=head;const c=L.current;
   if(c){
@@ -1030,6 +1043,52 @@ function gmAct(act,a){
 }
 
 /* ============ 렌더·이벤트 ============ */
+/* ============ 일정·달력 (데이터: hub-data/events.json + 할일 기한 + 육아) ============ */
+const evId=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+/* 육아에서 할 일로 올릴 것: 열린 영유아 검진(기간 끝=기한), '신청할 것' 지원금(신청 마감=기한) */
+function babyItems(){const B=S.baby;if(!B)return[];const pg=B.pg||{},out=[],t0=Date.now();
+ for(const k of bbKids()){if(k.est)continue;for(const c of BB_CHK){const[a,z]=bbChkWin(k.b,c);const key=`chk:${k.n}:${c[0]}`;if(a<=t0&&z>=t0-7*BD&&!pg[key])out.push({id:key,text:`${k.n} 영유아 ${c[0]} 받기`,due:ymd(z),kind:'baby',project:'육아',bb:'chk'})}}
+ for(const g of B.gov||[]){if(pg[g.id]!=='todo')continue;const w=bbWin(g);out.push({id:g.id,text:`${g.n} 신청`,due:w&&w.e?ymd(w.e):undefined,kind:'baby',project:'육아',bb:'gov'})}
+ return out}
+/* 날짜별 달력 항목 */
+function calItems(from,to){const M={};const put=(d,x)=>{if(d<from||d>to)return;(M[d]=M[d]||[]).push(x)};
+ for(const e of [...(S.events?.events||[]),...S.evQ.filter(q=>q.op==='add').map(q=>({...q.ev,pending:1}))]){if(S.evQ.some(q=>q.op==='del'&&q.id===e.id))continue;put(e.date,{t:'ev',id:e.id,text:e.text,time:e.time,project:e.project,pending:e.pending})}
+ for(const x of allItems())if(x.due&&x.kind!=='baby')put(x.due,{t:'due',id:x.id,kind:x.kind,text:x.text,lv:x.lv});
+ for(const x of babyItems())if(x.due)put(x.due,{t:'baby',id:x.id,text:x.text+' 마감',bb:x.bb});
+ if(S.baby){const pg=S.baby.pg||{};for(const g of S.baby.gov||[]){if(['app','get','na'].includes(pg[g.id]))continue;const w=bbWin(g);if(w&&w.st==='soon')put(ymd(w.s),{t:'baby',id:g.id,text:`${g.n} 신청 시작`,bb:'gov'})}
+  for(const k of S.baby.kids||[]){const b=bbValid(k.born)?k.born:null;if(b){for(let y=+from.slice(0,4);y<=+to.slice(0,4);y++)put(`${y}${b.slice(4)}`,{t:'baby',text:`${k.n} 생일`})}else if(bbValid(k.due))put(k.due,{t:'baby',text:`${k.n} 출산 예정일`})}}
+ for(const d in M)M[d].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));return M}
+const CAL_IC={ev:'📅',due:'📌',baby:'👶'};
+function calRow(x){return `<button class="cal-it ${x.t}" ${x.t==='ev'?`data-act="ev-open" data-id="${esc(x.id)}"`:x.t==='due'?`data-act="open-task" data-id="${esc(x.id)}" data-kind="${x.kind}"`:x.id?`data-act="open-task" data-id="${esc(x.id)}" data-kind="baby"`:`data-tab-go="baby"`}><span class="ci">${CAL_IC[x.t]}</span><span class="ct">${x.time?`<b>${esc(x.time)}</b> `:''}${esc(x.text)}${x.pending?' <span class="muted">· 전송 대기</span>':''}</span></button>`}
+function calView(){const t=ymd();const cur=S.calMon||t.slice(0,7);const d0=new Date(cur+'-01T00:00:00');const dim=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate();
+ const M=calItems(cur+'-01',cur+'-'+pad(dim));const sel=S.calDay&&S.calDay.startsWith(cur)?S.calDay:(t.startsWith(cur)?t:cur+'-01');
+ const mv=n=>{const x=new Date(d0.getFullYear(),d0.getMonth()+n,1);return ymd(x).slice(0,7)};
+ let g=['일','월','화','수','목','금','토'].map((x,i)=>`<div class="ech ${i===0?'sun':i===6?'sat':''}">${x}</div>`).join('')+'<div></div>'.repeat(d0.getDay());
+ for(let i=1;i<=dim;i++){const k=`${cur}-${pad(i)}`,L=M[k]||[],dow=(d0.getDay()+i-1)%7;const ty=[...new Set(L.map(x=>x.t))];
+  g+=`<button class="ecd ${k===t?'today':''} ${k===sel?'sel':''} ${dow===0?'sun':dow===6?'sat':''}" data-act="cal-day" data-d="${k}"><span class="n">${i}</span><span class="dots">${ty.map(x=>`<i class="${x}"></i>`).join('')}</span>${L.length?`<span class="lb">${esc(L[0].text.slice(0,5))}</span>`:''}</button>`}
+ const SL=M[sel]||[];const sd=new Date(sel+'T00:00:00');
+ return `<div class="card ecal"><div class="row ecal-h"><button data-act="cal-mon" data-m="${mv(-1)}" aria-label="이전 달">‹</button><b>${d0.getFullYear()}년 ${d0.getMonth()+1}월</b><button data-act="cal-mon" data-m="${mv(1)}" aria-label="다음 달">›</button>${cur!==t.slice(0,7)?`<button class="ecal-t" data-act="cal-mon" data-m="${t.slice(0,7)}">오늘</button>`:''}</div>
+ <div class="ecal-g">${g}</div><div class="legend"><span><i style="background:var(--blue)"></i>일정</span><span><i style="background:var(--amber)"></i>할일 기한</span><span><i style="background:var(--mint)"></i>육아</span></div></div>
+ <div class="card"><h3>${sd.getMonth()+1}월 ${sd.getDate()}일 ${WD[sd.getDay()]}요일 <button data-act="ev-new" data-d="${sel}">＋ 일정 추가</button></h3>${SL.length?SL.map(calRow).join(''):'<div class="empty">일정 없음</div>'}</div>`}
+function evSheet(date,id){const e=id?(S.events?.events||[]).find(x=>x.id===id):null;
+ if(e){sheet(`<h2 style="word-break:keep-all">${esc(e.text)}</h2><div class="meta" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="chip blue">${esc(e.date)}${e.time?' '+esc(e.time):''}</span>${e.project?`<span class="chip">${esc(e.project)}</span>`:''}</div>
+  <div class="muted" style="margin-bottom:14px">출처: ${e.src==='claude'?'Claude':e.src==='codex'?'Codex':'나'} · ${esc(e.created||'')}</div><button class="btn ghost" data-act="ev-del" data-id="${esc(e.id)}">일정 지우기</button>`);return}
+ const s=sheet(`<h2>일정 추가</h2><input id="ev-tx" placeholder="무슨 일정?" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);margin-bottom:8px">
+  <div style="display:flex;gap:8px"><input id="ev-d" type="date" value="${date}" style="flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--soft)"><input id="ev-t" type="time" style="width:120px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--soft)"></div>
+  <button class="btn" data-act="ev-save" style="margin-top:10px">저장</button><div class="muted" style="margin-top:8px;text-align:center">대화 중에 Claude에게 "일정 넣어줘"라고 해도 여기 들어와요</div>`);
+ setTimeout(()=>$('#ev-tx',s)?.focus(),60)}
+function evQueue(q){S.evQ.push(q);save('evQ');render();if(token())flushAll().catch(()=>{})}
+async function flushEvents(){if(!S.evQ.length)return;
+ for(let tryN=0;;tryN++){const r=await getJson('events.json');const d=r.data||{events:[]};d.events=d.events||[];const q=[...S.evQ];
+  for(const o of q){if(o.op==='add'){if(!d.events.some(x=>x.id===o.ev.id))d.events.push(o.ev)}else d.events=d.events.filter(x=>x.id!==o.id)}
+  try{await putJson('events.json',d,r.sha,'app: 일정 '+q.map(o=>o.op).join(','));S.events=d;S.evQ=S.evQ.slice(q.length);save('evQ');save('events');break}
+  catch(e){if(e.status!==409||tryN>=2)throw e}}}
+/* 오늘 탭: 오늘·다가오는 7일 일정 */
+function calTodayCard(){const t=ymd(),end=addDays(t,7);const M=calItems(t,end);const days=Object.keys(M).sort();
+ if(!days.length)return `<div class="card"><h3>일정 <button data-tab-go="tasks" data-seg="cal">달력 ›</button></h3><div class="empty">7일 안 일정 없음</div></div>`;
+ return `<div class="card"><h3>일정 <button data-tab-go="tasks" data-seg="cal">달력 ›</button></h3>${days.slice(0,4).map(d=>{const n=daysBetween(t,d);const dd=new Date(d+'T00:00:00');
+  return `<div class="cal-day"><div class="cdl">${n===0?'오늘':n===1?'내일':`${dd.getMonth()+1}/${dd.getDate()} ${WD[dd.getDay()]}`}</div>${M[d].slice(0,4).map(x=>(x.t==='due'&&S._shown?.add(x.id),calRow(x))).join('')}</div>`}).join('')}</div>`}
+
 /* ============ 육아 (데이터: hub-data/baby.json — 아이 날짜·지원금 상태는 비공개 저장소에만) ============ */
 const BD=864e5;
 const bbValid=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')&&!isNaN(new Date(v+'T00:00'));
@@ -1204,6 +1263,14 @@ document.addEventListener('click',async e=>{
   else if(act==='lt-total'){S.ltShow.total=!S.ltShow.total;render()}
   else if(act==='backup')backup();
   else if(act==='memo-save')saveMemo();
+  else if(act==='cal-day'){S.calDay=a.dataset.d;render()}
+  else if(act==='cal-mon'){S.calMon=a.dataset.m;S.calDay='';render()}
+  else if(act==='ev-new')evSheet(a.dataset.d||ymd());
+  else if(act==='ev-open')evSheet('',a.dataset.id);
+  else if(act==='ev-save'){const tx=$('#ev-tx').value.trim(),d=$('#ev-d').value,tm=$('#ev-t').value;if(!tx||!d){toast('내용과 날짜를 넣어 주세요');return}const ev={id:evId(),date:d,text:tx,src:'user',created:ymd()};if(tm)ev.time=tm;closeSheet();S.calDay=d;S.calMon=d.slice(0,7);evQueue({op:'add',ev});toast('일정 저장')}
+  else if(act==='ev-del'){const id=a.dataset.id;closeSheet();if(S.events)S.events.events=(S.events.events||[]).filter(x=>x.id!==id);const qi=S.evQ.findIndex(q=>q.op==='add'&&q.ev.id===id);if(qi>=0){S.evQ.splice(qi,1);save('evQ');render()}else evQueue({op:'del',id});toast('일정 지움')}
+  else if(act==='bb-done'){closeSheet();bbSetPg(a.dataset.id,a.dataset.st);toast('반영했어요')}
+  else if(act==='bb-goto'){closeSheet();S.tab='baby';ls.set('hub-tab','baby');S.bbSub=a.dataset.p;window.scrollTo(0,0);render()}
   else if(act==='task-done')taskDone(a.dataset.id);
   else if(act==='npd'){ls.set('hub-newperday',Math.max(5,Math.min(50,newPerDay()+ +a.dataset.v)));render()}
   else if(act==='speak'){const c=S.cards.find(x=>x.id===a.dataset.card);if(c)speak((c.say||c.term)+'. '+c.def)}
