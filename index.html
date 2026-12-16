@@ -330,6 +330,35 @@ nav.tabs button svg{transition:background .15s}
 .lateline{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--card);box-shadow:var(--shadow);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;font-weight:600;color:var(--ink2)}.lateline b{color:var(--ink3)}
 .ecd.past .n{opacity:.4}.ecd.past .lb{opacity:.5}
 .pin-in{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:22px;letter-spacing:.4em;text-align:center;margin-bottom:8px}
+
+/* 휴대폰에서 손가락으로 누르는 영역과 읽기 간격 */
+.bb-stb button,.ecal-h button,.seg button,.bb-back,.quick-add,
+.card h3 button,.cal-it,.nowtask button{min-height:44px}
+.ecal-h button{min-width:44px}
+.bb-stb button{padding:8px 2px;font-size:13px}
+.bb-stb button.on{background:var(--mint-d);color:var(--card)}
+.bb-u:is(button){width:100%;text-align:left;gap:10px}
+.bb-g:focus,.bb-g:target{outline:2px solid var(--mint)}
+.quick-add{width:100%;margin-top:10px;background:var(--soft);color:var(--ink);border-radius:12px;font-size:14px;font-weight:700}
+.card>.cdl{margin:12px 0 3px;color:var(--ink2);font-weight:700;font-size:13px}
+.ecd .lb{text-overflow:ellipsis}
+.nowtask{padding:5px 0}
+.nowtask .tx .muted{display:inline-block;margin-left:5px;font-size:12px}
+.bb-u .muted{line-height:1.5;word-break:keep-all}
+.bb-u .chip{flex:none}
+.bb-stage>.bb-tbl{margin:10px 0 0;box-shadow:none;border-radius:0}
+.bb-tbl td{overflow-wrap:anywhere}
+.bb-tbl .btn{display:block;margin-top:6px}
+.ecal .ecd.past{opacity:.72}
+.quick-add:active,.bb-u:active,.cal-it:active{background:var(--soft)}
+.bb-back{padding:0 8px;margin-left:-8px}
+.bb-menu .bb-row{min-height:58px}
+nav.tabs button.on{color:var(--mint-d)}
+nav.tabs button.on svg{background:var(--mint-s)}
+
+.tabs button.on{font-weight:800}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.bb-tbl .btn{width:auto;padding:8px;font-size:13px;min-height:44px}
 </style>
 </head>
 <body>
@@ -351,21 +380,31 @@ nav.tabs button svg{transition:background .15s}
 const OWNER='warren0867', REPO='hub-data', API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast("기기 저장 실패 · 동기화 전 앱을 닫지 마세요")}}};
 const pad=n=>String(n).padStart(2,'0');
 const num=v=>{if(v===null||v===undefined||v==='')return null;const n=typeof v==='number'?v:Number(String(v).replace(/,/g,''));return Number.isFinite(n)?n:null};
-const ymd=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const ymd=(d)=>d===undefined?kstNow().ymd:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const addDays=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return ymd(d)};
 const daysBetween=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
 const WD='일월화수목금토';
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
-function normDue(s){ // 기한: "12/18" → 오늘과 가장 가까운 해(앞뒤 6개월)
-  if(!s)return '';if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const m=String(s).match(/(\d{1,2})\/(\d{1,2})/);if(!m)return '';
-  const t=ymd();const y=+t.slice(0,4);return [y-1,y,y+1].map(Y=>`${Y}-${pad(m[1])}-${pad(m[2])}`).sort((a,b)=>Math.abs(daysBetween(t,a))-Math.abs(daysBetween(t,b)))[0]}
+function validDate(s){
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) && ymd(new Date(s+'T00:00'))===s;
+}
+function normDue(value,anchor=ymd()){
+  const raw=String(value||'').trim();
+  if(/^\d{4}-/.test(raw))return validDate(raw.slice(0,10))?raw.slice(0,10):'';
+  const match=raw.match(/^(\d{1,2})\/(\d{1,2})(?!\d)/);
+  if(!match)return '';
+  const year=Number(anchor.slice(0,4));
+  const candidates=Array.from({length:9},(_,i)=>year+i-4)
+    .map(y=>y+'-'+pad(match[1])+'-'+pad(match[2])).filter(validDate);
+  return candidates.sort((a,b)=>Math.abs(daysBetween(anchor,a))-Math.abs(daysBetween(anchor,b)))[0]||'';
+}
 function normDate(s){ // "10/28", "2026-11-27", "11/02" → YYYY-MM-DD
   if(!s)return '';if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
   const m=String(s).match(/(\d{1,2})\/(\d{1,2})/);if(!m)return '';
-  const now=new Date();let y=now.getFullYear();const c=`${y}-${pad(m[1])}-${pad(m[2])}`;
+  let y=+ymd().slice(0,4);const c=`${y}-${pad(m[1])}-${pad(m[2])}`;
   return c>ymd()?`${y-1}-${pad(m[1])}-${pad(m[2])}`:c;
 }
 
@@ -393,16 +432,28 @@ const S={
 };
 const save=k=>ls.set({ltOpen:'hub-lotto-open',lotto:'hub-lotto',ltMk:'hub-lotto-mk',ltSeen:'hub-lotto-seen',board:'hub-board',tasks:'hub-tasks',inbody:'hub-inbody',inbox:'hub-inbox',daily:'hub-daily',srs:'hub-srs',log:'hub-studylog',memoQ:'hub-memo-q',dailyDirty:'hub-daily-dirty',ibQ:'hub-ib-q',doneQ:'hub-done-q',seq:'hub-seq',baby:'hub-baby',bbQ:'hub-bb-q',events:'hub-events',evQ:'hub-ev-q'}[k],S[k]);
 
+let syncVersion=0, eventVersion=0, babyVersion=0, lockVersion=0;
+function pendingBaby(data){
+  const pg={...data.pg};
+  for(const [key,value] of Object.entries(S.bbQ)){
+    if(value)pg[key]=value;
+    else delete pg[key];
+  }
+  return {...data,pg};
+}
 async function syncAll(quiet){
+  const version=++syncVersion;
   if(!token()){S.syncErr='토큰 없음';render();return}
   let flushErr=null;
   try{await flushAll()}catch(e){flushErr=e}
   try{
+    const revisions={eventVersion,babyVersion,lockVersion};
     const [b,t,i,inbox,lt,bb,ev,lk]=await Promise.all([getJson('board.json'),getJson('tasks.json'),getJson('health/inbody.json'),listDir('inbox'),getJson('lotto.json'),getJson('baby.json'),getJson('events.json'),getJson('lock.json')]);
-    S.lock=lk.data||null;ls.set('hub-lock',S.lock);
-    if(ev.data){S.events=ev.data;save('events')}
-    if(bb.data){const pg={...(bb.data.pg||{})};for(const[k,v]of Object.entries(S.bbQ)){if(v)pg[k]=v;else delete pg[k]}S.baby={...bb.data,pg};save('baby')}
+    if(version!==syncVersion)return;
     if(!t.data&&!b.data){const e=new Error('저장소 접근 불가');e.status=404;throw e}
+    if(revisions.lockVersion===lockVersion)acceptLock(lk.data);
+    if(ev.data&&revisions.eventVersion===eventVersion){S.events=ev.data;save('events')}
+    if(bb.data&&revisions.babyVersion===babyVersion){S.baby=pendingBaby(bb.data);save('baby')}
     if(lt.data){S.lotto=lt.data;save('lotto')}
     if(b.data){S.board=b.data;save('board')}
     if(t.data){S.tasks=t.data;S.tasksSha=t.sha;applyDoneQ();save('tasks')}
@@ -415,11 +466,19 @@ async function syncAll(quiet){
     save('daily');
     const root=await listDir('');const cf=root.find(f=>f.name==='cards.json');
     if(cf&&(cf.sha!==ls.get('hub-cards-sha','')||!S.cards.length)){const cj=await getJson('cards.json');if(cj.data){ls.set('hub-cards',cj.data);ls.set('hub-cards-sha',cf.sha);loadCards(cj.data)}}
-    S.synced=new Date().toISOString();ls.set('hub-synced',S.synced);S.syncErr=flushErr?errLabel(flushErr):'';
-  }catch(e){S.syncErr=errLabel(e);if(!quiet)toast('동기화 실패: '+S.syncErr)}
+    if(version!==syncVersion)return;
+    if(!bb.data&&S.baby)flushErr??=Object.assign(new Error('baby.json'),{status:404});
+    S.syncErr=flushErr?errLabel(flushErr):'';
+    if(!flushErr){
+      S.synced=new Date().toISOString();
+      ls.set('hub-synced',S.synced);
+    }
+  }catch(e){if(version!==syncVersion)return;S.syncErr=errLabel(e);if(!quiet)toast('동기화 실패: '+S.syncErr)}
   render();
 }
-function errLabel(e){return e.status===401?'토큰 확인 필요':e.status===403?'권한 부족·호출 제한':e.status===404?'저장소 접근 불가':e.status?'전송 실패 '+e.status:'오프라인'}
+function errLabel(e){
+  if(e.message==='baby.json')return '육아 데이터 파일 또는 읽기 권한 확인';
+  return e.status===401?'토큰 확인 필요':e.status===403?'권한 부족·호출 제한':e.status===404?'저장소 접근 불가':e.status?'전송 실패 '+e.status:'오프라인'}
 function pendingN(){return S.memoQ.length+S.ibQ.length+S.doneQ.length+Object.keys(S.dailyDirty).length+Object.keys(S.bbQ).length+S.evQ.length}
 /* 전송: 한 번에 하나만 돌고, 성공한 항목만 대기열에서 뺀다. 한 건 실패해도 나머지는 계속. */
 let flushing=null,flushAgain=false;
@@ -482,19 +541,48 @@ function setDaily(day,patch){
 /* ============ 할일 모으기 ============ */
 const LVORDER={urgent:0,today:1,late:1.5,wait:2,doing:3,decide:4,todo:5,sys:6,memo:7};
 const STALE=14,isStale=(t,today=ymd())=>t.lv==='wait'&&t.since&&daysBetween(t.since,today)>=STALE;
+const boardKey=x=>JSON.stringify([x.project||'',x.text,x.due||'',x.since||'']);
+const compactText=value=>String(value||'').normalize('NFC').toLowerCase().replace(/\s/g,'');
+function taskWords(text){
+  return String(text||'').normalize('NFC').toLowerCase()
+    .replace(/^\s*\d{1,2}\/\d{1,2}\s*/, '')
+    .replace(/보고서/g,'보고')
+    .match(/[\p{L}\p{N}]+/gu)||[];
+}
+function sameSummary(summary,detail){
+  const short=taskWords(summary),long=taskWords(detail);
+  if(short.length<3||long.length<3)return false;
+  if(short[0]!==long[0]||short[1]!==long[1])return false;
+  const tail=new Set(long.slice(2));
+  const shared=new Set(short.slice(2).filter(word=>word.length>1&&tail.has(word)));
+  // 짧은 보고서 제목도 같은 주제와 산출물이 함께 일치해야 한다.
+  return shared.size>=2||(shared.has('보고')&&short[0].length+short[1].length>=6);
+}
+function boardMatchesTask(row,due,tasks){
+  if(row.taskId)return tasks.some(t=>t.id===row.taskId);
+  if(!due)return false;
+  const project=compactText(row.project);
+  const peers=tasks.filter(t=>t.due===due&&compactText(t.project)===project);
+  if(peers.some(t=>compactText(t.text)===compactText(row.text)))return true;
+  return !!project&&peers.filter(t=>sameSummary(row.text,t.text)).length===1;
+}
 function allItems(){
   const T=[],today=ymd();
-  const hid=ls.get('hub-hidden',{});const esc2=s=>String(s||'').replace(/\s/g,'');
+  const hid=ls.get('hub-hidden',{});
   (S.tasks?.tasks||[]).forEach(t=>{if(t.lv==='done')return;let lv=t.lv;if(t.due&&lv!=='wait'&&daysBetween(today,t.due)<0)lv='late';else if(t.due&&lv!=='wait'&&lv!=='urgent'&&daysBetween(today,t.due)<=1)lv='today';T.push({...t,lv,orig:t.lv,kind:'task'})});
-  const tdue=new Set((S.tasks?.tasks||[]).filter(t=>t.lv!=='done'&&t.due).map(t=>t.due+'|'+esc2(t.project)));
+  const visible=x=>!hid[boardKey(x)]&&!Object.hasOwn(hid,x.text);
   const b=S.board||{};
-  (b.this_week||[]).forEach((x,i)=>{if(hid[x.text])return;const due=x.due?normDue(x.due):'';if(due&&tdue.has(due+'|'+esc2(x.project)))return;let lv='todo';if(due&&daysBetween(today,due)<0)lv='late';else if(due&&daysBetween(today,due)<=1)lv='today';T.push({id:'w'+i,lv,project:x.project,text:x.text,due:due||undefined,kind:'board'})});
-  (b.waiting||[]).forEach((x,i)=>T.push({id:'b'+i,lv:'wait',project:x.project,text:x.text,who:x.who,since:normDate(x.since),kind:'board'}));
-  (b.decisions||[]).forEach((x,i)=>T.push({id:'d'+i,lv:'decide',project:x.project,text:x.text,kind:'board'}));
-  (b.system||[]).forEach((x,i)=>T.push({id:'s'+i,lv:'sys',project:'시스템',text:x.text,state:x.state,kind:'board'}));
+  (b.this_week||[]).forEach((x,i)=>{if(!visible(x))return;
+    const anchor=String(b.updated||'').slice(0,10);
+    const due=normDue(x.due,validDate(anchor)?anchor:ymd());
+    if(boardMatchesTask(x,due,S.tasks?.tasks||[]))return;
+    let lv='todo';if(due&&daysBetween(today,due)<0)lv='late';else if(due&&daysBetween(today,due)<=1)lv='today';T.push({id:'w'+i,lv,hideKey:boardKey(x),project:x.project,text:x.text,due:due||undefined,kind:'board'})});
+  (b.waiting||[]).filter(visible).forEach((x,i)=>T.push({id:'b'+i,lv:'wait',hideKey:boardKey(x),project:x.project,text:x.text,who:x.who,since:normDate(x.since),kind:'board'}));
+  (b.decisions||[]).filter(visible).forEach((x,i)=>T.push({id:'d'+i,lv:'decide',hideKey:boardKey(x),project:x.project,text:x.text,kind:'board'}));
+  (b.system||[]).filter(visible).forEach((x,i)=>T.push({id:'s'+i,lv:'sys',project:'시스템',text:x.text,state:x.state,hideKey:boardKey(x),kind:'board'}));
   (S.inbox||[]).forEach(m=>T.push({id:m.id,lv:'memo',project:'메모',text:m.text,at:m.at,kind:'memo'}));
   S.memoQ.forEach(m=>T.push({id:m.id,lv:'memo',project:'메모',text:m.text,at:m.at,kind:'memo',pending:1}));
-  babyItems().forEach(x=>{let lv='todo';if(x.due&&daysBetween(today,x.due)<0)lv='late';else if(x.due&&daysBetween(today,x.due)<=1)lv='today';else if(x.due&&daysBetween(today,x.due)<=7)lv='today';T.push({...x,lv})});
+  babyItems().forEach(x=>{let lv='todo';if(x.due&&daysBetween(today,x.due)<0)lv='late';else if(x.due&&daysBetween(today,x.due)<=1)lv='today';T.push({...x,lv})});
   return T.sort((a,b)=>(LVORDER[a.lv]-LVORDER[b.lv])||String(a.due||'9').localeCompare(String(b.due||'9')));
 }
 const urgentItems=()=>allItems().filter(t=>t.lv==='urgent');
@@ -599,18 +687,18 @@ async function speakLoop(){
 /* ============ 화면: 오늘 ============ */
 function slot(){
   if(S.forceNight)return'night';
-  const h=new Date().getHours();
+  const h=kstNow().h;
   if(h>=5&&h<9)return'commute';if(h>=9&&h<12)return'gym';if(h>=12&&h<14)return'lunch';if(h>=14&&h<20)return'work';return'night';
 }
 function viewToday(){
-  const d=new Date(),today=ymd(),dd=S.daily[today]||{};
+  const today=ymd(),d=new Date(today+'T00:00'),dd=S.daily[today]||{};
   const urg=urgentItems();
   const{due,fresh}=dueList('all');const cardN=due.length+fresh.length;
   let sl=slot();const studied=num(S.log[today]?.n)||0;
   if(sl==='gym'&&dd.gym)sl='work';                     // 운동 기록했으면 할 일로
   if(sl==='commute'&&!cardN)sl='work';
   // 밤: 자정 직후(0~3시)는 어제 기록이 기본
-  const h=d.getHours(),nightDay=S.nightDay||(h<3?addDays(today,-1):today),nd=S.daily[nightDay]||{};
+  const h=kstNow().h,nightDay=S.nightDay||(h<3?addDays(today,-1):today),nd=S.daily[nightDay]||{};
   let main='';S._shown=new Set();
   if(sl==='commute'){
     main=`<div class="now" data-slot="commute"><div class="k">🚲 출근길 복습</div><div class="t">카드 ${cardN}장</div><div class="d">복습 ${due.length} · 새 카드 ${fresh.length}${studied?` · 오늘 ${studied}장 봄`:''}</div>
@@ -625,7 +713,8 @@ function viewToday(){
       ${cardN?`<button class="link" data-act="study" data-deck="all">카드 ${cardN}장 남음 · 보기</button>`:''}</div>`;
   }else{
     const items=allItems().filter(t=>['urgent','today','doing'].includes(t.lv));
-    main=`<div class="now" data-slot="${sl}"><div class="k">${sl==='lunch'?'🍱 점심 · ':'💼 '}지금 할 일</div>
+    items.slice(0,3).forEach(t=>S._shown.add(t.id));
+    main=`<div class="now" data-slot="${sl}" ><div class="k">${sl==='lunch'?'🍱 점심 · ':'💼 '}지금 할 일</div>
       ${items.length?items.slice(0,3).map(t=>`<div class="nowtask"><button class="tx" data-id="${esc(t.id)}" data-kind="${t.kind}" data-act="open-task">${t.lv==='urgent'?'<span class="red">긴급</span> ':''}${esc(t.text)}${t.due?` <span class="muted">${esc(dueLabel(t.due))}</span>`:''}</button>${t.kind==='task'&&token()?`<button class="done" data-act="task-done" data-id="${esc(t.id)}" aria-label="완료">완료</button>`:''}</div>`).join(''):`<div class="d">✓ 급한 일 없음</div>${soonRows()}`}
       <button class="link" data-tab-go="tasks" data-seg="all">전체 ${allItems().length}건 보기 →</button></div>`;
   }
@@ -652,7 +741,7 @@ function viewToday(){
   ${!token()?`<div class="card"><h3>연결 안 됨</h3><div style="font-size:14px;margin-bottom:10px">할일·메모·건강 기록과 학습카드는 비공개 저장소에 있어요. GitHub 토큰을 한 번 넣어 주세요.</div><button class="btn" data-act="settings">연결하기</button></div>`:''}`;
 }
 function weekCard(){
-  const t=ymd(),dow=(new Date().getDay()+6)%7,mon=addDays(t,-dow);let gym=0,stepsSum=0,stepsN=0,cards=0;
+  const t=ymd(),dow=(kstNow().day+6)%7,mon=addDays(t,-dow);let gym=0,stepsSum=0,stepsN=0,cards=0;
   const cols=[...Array(7)].map((_,i)=>{const d=addDays(mon,i),v=S.daily[d]||{},n=num(S.log[d]?.n)||0,fut=d>t,sv=num(v.steps),has=sv!=null;if(v.gym)gym++;if(has){stepsSum+=sv;stepsN++}cards+=n;
     const h=has&&sv>0?Math.max(4,Math.min(100,sv/100)):0;
     return `<div class="wk ${d===t?'today':''} ${fut?'fut':''}"><span class="bar"><i class="${has&&sv>=10000?'ok':''}" style="height:${h}%"></i></span><span class="st">${has?(sv>=10000?'1만+':sv===0?'0':(sv/1000).toFixed(1)+'k'):'–'}</span><span class="g ${v.gym?'on':''}"></span><span class="dl">${'월화수목금토일'[i]}</span></div>`}).join('');
@@ -678,10 +767,10 @@ function glanceCard(){
   rows.push(`<button class="gl" data-act="study" data-deck="all"><span><i class="gi">🔥</i>연속 학습</span><b>${streak()}일</b></button>`);
   return `<div class="card"><h3>한눈에</h3>${rows.join('')}</div>`;
 }
-function soonRows(){const t=ymd();S._shown=new Set();const soon=allItems().filter(x=>x.due&&x.lv!=='wait'&&daysBetween(t,x.due)<=7).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,2);
+function soonRows(){const t=ymd();S._shown=new Set();const soon=allItems().filter(x=>x.due&&x.lv!=='wait'&&daysBetween(t,x.due)>=0&&daysBetween(t,x.due)<=7).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,2);
   const waits=allItems().filter(x=>x.lv==='wait'&&!soon.some(y=>y.id===x.id)).sort((a,b)=>(a.since||'').localeCompare(b.since||'')).slice(0,Math.max(0,3-soon.length));
   return soon.concat(waits).map(x=>(S._shown.add(x.id),`<div class="nowtask"><button class="tx" data-id="${esc(x.id)}" data-kind="${x.kind||'task'}" data-act="open-task">${x.lv==='wait'?'⏳ ':'📌 '}${esc(x.text)} <span class="muted">${x.due?esc(dueLabel(x.due)):x.since?daysBetween(x.since,t)+'일째 대기':''}</span></button></div>`)).join('')}
-function dueLabel(due){const n=daysBetween(ymd(),due);return n<0?`${-n}일 지남`:n===0?'오늘까지':`D-${n}`}
+function dueLabel(due){const n=daysBetween(ymd(),due);return n<0?`${-n}일 지남`:n===0?'오늘까지':n===1?'내일까지':`D-${n}`}
 const MB=()=>`<button class="icon-btn memo-btn" data-act="memo" aria-label="메모 쓰기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`;
 const RB=()=>`<button class="icon-btn" data-act="refresh" aria-label="새로고침"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="${flushing||S.refreshing?'spin':''}"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button>`;
 const GEAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
@@ -693,7 +782,7 @@ function monthCount(k){const m=ymd().slice(0,7);return Object.entries(S.daily).f
 /* ============ 화면: 할일 ============ */
 function viewTasks(){
   const all=allItems();
-  const segs=[['cal','달력',null],['late','기한 지남',t=>t.lv==='late'],['focus','긴급·오늘',t=>['urgent','today','doing'].includes(t.lv)],['urgent','긴급',t=>t.lv==='urgent'],['stale','재촉할 대기',t=>isStale(t)],['wait','대기',t=>t.lv==='wait'],['todo','할일',t=>t.lv==='todo'],['decide','결정 필요',t=>t.lv==='decide'],['memo','메모',t=>t.lv==='memo'],['sys','시스템',t=>t.lv==='sys'],['all','전체',()=>true],['proj','프로젝트',null]];
+  const segs=[['cal','달력',null],['late','기한 지남',t=>t.lv==='late'],['focus','긴급·오늘·내일',t=>['urgent','today','doing'].includes(t.lv)],['urgent','긴급',t=>t.lv==='urgent'],['stale','재촉할 대기',t=>isStale(t)],['wait','대기',t=>t.lv==='wait'],['todo','할일',t=>t.lv==='todo'],['decide','결정 필요',t=>t.lv==='decide'],['memo','메모',t=>t.lv==='memo'],['sys','시스템',t=>t.lv==='sys'],['all','전체',()=>true],['proj','프로젝트',null]];
   const cur=segs.find(s=>s[0]===S.taskSeg)||segs[0];
   let body;
   if(cur[0]==='cal'){body=calView()}
@@ -818,7 +907,7 @@ function viewHealth(){
     <div id="ibform" hidden><div class="form" style="margin-top:10px"><label>측정일<input id="ib-date" type="date" value="${today}"></label><label>체중 kg<input id="ib-w" inputmode="decimal"></label><label>골격근 kg<input id="ib-m" inputmode="decimal"></label><label>체지방률 %<input id="ib-f" inputmode="decimal"></label></div>
     <button class="btn" data-act="ib-save" style="margin-top:10px">저장</button><div class="muted" style="margin-top:6px">결과지 사진을 Claude에게 보내면 전체 항목을 대신 넣어줘요.</div></div></div>`
   :`<div class="card"><div class="empty">인바디 기록이 없어요</div><button class="btn ghost" data-act="ib-toggle">＋ 인바디 결과 입력</button><div id="ibform" hidden><div class="form" style="margin-top:10px"><label>측정일<input id="ib-date" type="date" value="${today}"></label><label>체중 kg<input id="ib-w" inputmode="decimal"></label><label>골격근 kg<input id="ib-m" inputmode="decimal"></label><label>체지방률 %<input id="ib-f" inputmode="decimal"></label></div><button class="btn" data-act="ib-save" style="margin-top:10px">저장</button></div></div>`}
-  <div class="card"><h3>오늘 체크인 <span class="muted">${d0.getMonth()+1}/${new Date().getDate()}</span></h3><div class="checkin">
+  <div class="card"><h3>오늘 체크인 <span class="muted">${d0.getMonth()+1}/${Number(ymd().slice(8))}</span></h3><div class="checkin">
       <button class="ck ${dd.gym?'on':''}" data-act="gym"><span class="e">🏋️</span><span class="l">운동</span><span class="v">${dd.gym?'했음':'안 함'}</span></button>
       <label class="ck ${num(dd.steps)!=null?'on':''}"><span class="e">👟</span><span class="l">걸음 수</span><input id="steps" inputmode="numeric" pattern="[0-9]*" placeholder="입력" value="${num(dd.steps)??''}"></label>
       <button class="ck drink ${dd.drink?'on':''}" data-act="drink"><span class="e">🍺</span><span class="l">음주</span><span class="v">${dd.drink?'마심':dd.drink===false?'안 마심':'—'}</span></button></div>
@@ -862,7 +951,7 @@ function taskSheet(id,kind){
   sheet(`<h2 style="word-break:keep-all">${esc(t.text)}</h2>
   <div class="meta" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="chip">${esc(LVNAME[t.lv]||t.lv)}</span>${t.project?`<span class="chip">${esc(t.project)}</span>`:''}${t.due?`<span class="chip amber">기한 ${esc(t.due)}</span>`:''}${t.who?`<span class="chip violet">${esc(t.who)} 답 대기</span>`:''}${t.since?`<span class="chip">${esc(t.since)}부터</span>`:''}</div>
   <div class="muted" style="margin-bottom:14px">${kind==='board'?'현황판(평일 08:30 자동 갱신)에서 온 항목이에요. 끝났으면 Claude에게 말하면 다음 갱신 때 빠져요.':kind==='memo'?'Claude에게 「메모 확인해」라고 하면 처리돼요.':`출처: ${t.src==='codex'?'Codex':t.src==='claude'?'Claude':'나'} · ${esc(t.created||'')}`}</div>
-  ${canDone?`<button class="btn" data-act="task-done" data-id="${esc(id)}">${t.lv==='late'?'끝났어요 · 목록에서 빼기':'완료 처리'}</button>`:''}${kind==='board'?`<button class="btn ${t.lv==='late'?'':'ghost'}" data-act="hide-board" data-tx="${esc(t.text)}">끝났어요 · 목록에서 빼기</button>`:''}${t.lv==='late'&&kind==='task'?'<div class="muted" style="margin-top:8px;text-align:center">날짜만 바꾸려면 Claude에게 "○○ 날짜 미뤄줘"</div>':''}`);
+  ${canDone?`<button class="btn" data-act="task-done" data-id="${esc(id)}">${t.lv==='late'?'끝났어요 · 목록에서 빼기':'완료 처리'}</button>`:''}${kind==='board'?`<button class="btn ${t.lv==='late'?'':'ghost'}" data-act="hide-board" data-tx="${esc(t.hideKey||boardKey(t))}">끝났어요 · 목록에서 빼기</button>`:''}${t.lv==='late'&&kind==='task'?'<div class="muted" style="margin-top:8px;text-align:center">날짜만 바꾸려면 Claude에게 "○○ 날짜 미뤄줘"</div>':''}`);
 }
 async function taskDone(id){
   if(!S.doneQ.find(q=>q.id===id)){S.doneQ.push({id,at:ymd()});save('doneQ')}
@@ -1064,163 +1153,355 @@ function pinSheet(mode){const set=mode==='set';
  ${set?'':'<div class="muted" style="margin-top:10px;text-align:center">잊었으면 Claude에게 "복권 비밀번호 초기화해줘"</div>'}`);
  setTimeout(()=>$('#pin1',s)?.focus(),60);
  s.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();s.querySelector('[data-act^="pin-"]')?.click()}})}
+function relock(){
+  S.ltShow={};
+  if($('#pin1'))closeSheet();
+  if(S.tab==='lotto')render();
+}
+function acceptLock(data){
+  const hash=data?.lottoTotal;
+  if(hash&&!/^[a-f0-9]{64}$/.test(hash)){
+    S.canCreateLock=false;S.lockUnavailable=true;relock();return;
+  }
+  if(!hash){
+    S.canCreateLock=!data&&!S.lock?.lottoTotal;
+    if(S.lock?.lottoTotal||data){relock();S.lockUnavailable=true}
+    return;
+  }
+  if(hash!==S.lock?.lottoTotal)relock();
+  S.lock=data;
+  S.canCreateLock=false;
+  S.lockUnavailable=false;
+  ls.set('hub-lock',data);
+}
+function openTotal(){
+  if(S.ltShow.total){relock();render();return}
+  if(S.lockUnavailable){toast('잠금 정보를 다시 동기화해 주세요');return}
+  if(S.lock?.lottoTotal){pinSheet('check');return}
+  if(!token()||!S.canCreateLock||!navigator.onLine){
+    toast('연결 후 잠금 정보를 확인해 주세요');
+    if(token()&&navigator.onLine)syncAll(true);
+    return;
+  }
+  pinSheet('set');
+}
 async function pinAct(act){
- if(act==='pin-set'){const a=$('#pin1').value,b=$('#pin2').value;if(!/^\d{4,6}$/.test(a)){toast('숫자 4~6자리로 정해 주세요');return}if(a!==b){toast('두 번 넣은 게 달라요');return}
-  if(!token()){toast('연결된 뒤에 정할 수 있어요');return}
-  try{const r=await getJson('lock.json');const d={...(r.data||{}),lottoTotal:await pinHash(a),set:ymd()};await putJson('lock.json',d,r.sha,'app: 전체 손익 비밀번호 설정');S.lock=d;ls.set('hub-lock',d);closeSheet();S.ltShow.total=1;render();toast('비밀번호 저장 · 다음부터 물어봐요')}catch(e){toast('저장 실패: '+errLabel(e))}}
- else if(act==='pin-check'){const now=Date.now();if((S.pinWait||0)>now){toast(`${Math.ceil((S.pinWait-now)/1000)}초 뒤 다시`);return}
-  const ok=(await pinHash($('#pin1').value))===S.lock?.lottoTotal;
-  if(ok){S.pinFail=0;closeSheet();S.ltShow.total=1;render()}else{S.pinFail=(S.pinFail||0)+1;$('#pin1').value='';if(S.pinFail>=5){S.pinWait=now+30000;S.pinFail=0;toast('5번 틀려서 30초 잠깐 잠가요')}else toast(`비밀번호가 달라요 (${S.pinFail}/5)`)}}}
+  const field=$('#pin1');
+  if(!field||field.disabled)return;
+  const pin=field.value;
+  const active=()=>field.isConnected&&S.tab==='lotto'&&!document.hidden;
+  const waitUntil=ls.get('hub-pin-wait',0);
+  if(waitUntil>Date.now()){toast(Math.ceil((waitUntil-Date.now())/1000)+'초 뒤 다시');return}
+  field.disabled=true;
+  try{
+    if(act==='pin-set'){
+      if(!S.canCreateLock||!token())return;
+      if(!/^\d{4,6}$/.test(pin)){toast('숫자 4~6자리로 정해 주세요');return}
+      if(pin!==$('#pin2').value){toast('두 번 넣은 게 달라요');return}
+      const existing=await getJson('lock.json');
+      if(!active())return;
+      if(existing.sha||existing.data){
+        acceptLock(existing.data);
+        closeSheet();
+        toast('기존 잠금 정보를 확인했어요. 다시 열어 주세요');
+        return;
+      }
+      const data={lottoTotal:await pinHash(pin),set:ymd()};
+      if(!active()||!S.canCreateLock)return;
+      await putJson('lock.json',data,null,'app: 전체 손익 비밀번호 설정');
+      lockVersion++;
+      const show=active();
+      acceptLock(data);
+      if(!show)return;
+    }else{
+      const hash=await pinHash(pin);
+      if(!active())return;
+      if(hash!==S.lock?.lottoTotal){
+        const count=ls.get('hub-pin-fail',0)+1;
+        field.value='';
+        ls.set('hub-pin-fail',count%5);
+        if(count>=5)ls.set('hub-pin-wait',Date.now()+30000);
+        toast(count>=5?'30초 뒤 다시 시도해 주세요':'비밀번호가 달라요 ('+count+'/5)');
+        return;
+      }
+    }
+    ls.set('hub-pin-fail',0);
+    closeSheet();
+    S.ltShow.total=1;
+    render();
+  }catch(e){toast('잠금 확인 실패 · '+errLabel(e))}
+  finally{field.disabled=false}
+}
 
 /* ============ 일정·달력 (데이터: hub-data/events.json + 할일 기한 + 육아) ============ */
 const evId=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 /* 육아에서 할 일로 올릴 것: 열린 영유아 검진(기간 끝=기한), '신청할 것' 지원금(신청 마감=기한) */
-function babyItems(){const B=S.baby;if(!B)return[];const pg=B.pg||{},out=[],t0=Date.now();
- for(const k of bbKids()){if(k.est)continue;for(const c of BB_CHK){const[a,z]=bbChkWin(k.b,c);const key=`chk:${k.n}:${c[0]}`;if(a<=t0&&z>=t0-7*BD&&!pg[key])out.push({id:key,text:`${k.n} 영유아 ${c[0]} 받기`,due:ymd(z),kind:'baby',project:'육아',bb:'chk'})}}
+function babyItems(){const B=S.baby;if(!B)return[];const pg=B.pg||{},out=[],t0=+bbToday();
+ for(const k of bbKids()){if(k.est)continue;for(const c of BB_CHK){const[a,z]=bbChkWin(k.b,c);const key=`chk:${k.n}:${c[0]}`;if(a<=t0&&z>=bbAdd(ymd(),0,-7)&&!pg[key])out.push({id:key,text:`${k.n} 영유아 ${c[0]} 받기`,due:ymd(z),kind:'baby',project:'육아',bb:'chk'})}}
  for(const g of B.gov||[]){if(pg[g.id]!=='todo')continue;const w=bbWin(g);out.push({id:g.id,text:`${g.n} 신청`,due:w&&w.e?ymd(w.e):undefined,kind:'baby',project:'육아',bb:'gov'})}
  return out}
 /* 날짜별 달력 항목 */
-function calItems(from,to){const M={};const put=(d,x)=>{if(d<from||d>to)return;(M[d]=M[d]||[]).push(x)};
- for(const e of [...(S.events?.events||[]),...S.evQ.filter(q=>q.op==='add').map(q=>({...q.ev,pending:1}))]){if(S.evQ.some(q=>q.op==='del'&&q.id===e.id))continue;put(e.date,{t:'ev',id:e.id,text:e.text,time:e.time,project:e.project,pending:e.pending})}
+function visibleEvents(){
+  const rows=new Map((S.events?.events||[]).map(e=>[e.id,e]));
+  for(const op of S.evQ){
+    if(op.op==='add')rows.set(op.ev.id,{...op.ev,pending:true});
+    else rows.delete(op.id);
+  }
+  return rows;
+}
+function calItems(from,to){const M={};const put=(d,x)=>{if(!validDate(d)||d<from||d>to)return;(M[d]=M[d]||[]).push(x)};
+ for(const e of visibleEvents().values()){put(e.date,{t:'ev',id:e.id,text:e.text,time:e.time,project:e.project,pending:e.pending})}
  for(const x of allItems())if(x.due&&x.kind!=='baby')put(x.due,{t:'due',id:x.id,kind:x.kind,text:x.text,lv:x.lv,late:x.lv==='late'});
  for(const x of babyItems())if(x.due)put(x.due,{t:'baby',id:x.id,text:x.text+' 마감',bb:x.bb});
  if(S.baby){const pg=S.baby.pg||{};for(const g of S.baby.gov||[]){if(['app','get','na'].includes(pg[g.id]))continue;const w=bbWin(g);if(w&&w.st==='soon')put(ymd(w.s),{t:'baby',id:g.id,text:`${g.n} 신청 시작`,bb:'gov'})}
   for(const k of S.baby.kids||[]){const b=bbValid(k.born)?k.born:null;if(b){for(let y=+from.slice(0,4);y<=+to.slice(0,4);y++)put(`${y}${b.slice(4)}`,{t:'baby',text:`${k.n} 생일`})}else if(bbValid(k.due))put(k.due,{t:'baby',text:`${k.n} 출산 예정일`})}}
  for(const d in M)M[d].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));return M}
 const CAL_IC={ev:'📅',due:'📌',baby:'👶'};
-function calRow(x){return `<button class="cal-it ${x.t}" ${x.t==='ev'?`data-act="ev-open" data-id="${esc(x.id)}"`:x.t==='due'?`data-act="open-task" data-id="${esc(x.id)}" data-kind="${x.kind}"`:x.id?`data-act="open-task" data-id="${esc(x.id)}" data-kind="baby"`:`data-tab-go="baby"`}><span class="ci">${CAL_IC[x.t]}</span><span class="ct">${x.time?`<b>${esc(x.time)}</b> `:''}${esc(x.text)}${x.late?' <span class="chip red">기한 지남</span>':''}${x.pending?' <span class="muted">· 전송 대기</span>':''}</span></button>`}
+function calRow(x){return `<button class="cal-it ${x.t}" ${x.t==='ev'?`data-act="ev-open" data-id="${esc(x.id)}"`:x.t==='due'?`data-act="open-task" data-id="${esc(x.id)}" data-kind="${x.kind}"`:x.bb==='gov'?`data-act="bb-go" data-p="gov" data-gid="${esc(x.id)}"`:x.id?`data-act="open-task" data-id="${esc(x.id)}" data-kind="baby"`:`data-tab-go="baby"`}><span class="ci">${CAL_IC[x.t]}</span><span class="ct">${x.time?`<b>${esc(x.time)}</b> `:''}${esc(x.text)}${x.late?' <span class="chip red">기한 지남</span>':''}${x.pending?' <span class="muted">· 전송 대기</span>':''}</span></button>`}
 function calView(){const t=ymd();const cur=S.calMon||t.slice(0,7);const d0=new Date(cur+'-01T00:00:00');const dim=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate();
  const M=calItems(cur+'-01',cur+'-'+pad(dim));const sel=S.calDay&&S.calDay.startsWith(cur)?S.calDay:(t.startsWith(cur)?t:cur+'-01');
  const mv=n=>{const x=new Date(d0.getFullYear(),d0.getMonth()+n,1);return ymd(x).slice(0,7)};
  let g=['일','월','화','수','목','금','토'].map((x,i)=>`<div class="ech ${i===0?'sun':i===6?'sat':''}">${x}</div>`).join('')+'<div></div>'.repeat(d0.getDay());
  for(let i=1;i<=dim;i++){const k=`${cur}-${pad(i)}`,L=M[k]||[],dow=(d0.getDay()+i-1)%7;const ty=[...new Set(L.map(x=>x.t))];
-  g+=`<button class="ecd ${k<t?'past':''} ${k===t?'today':''} ${k===sel?'sel':''} ${dow===0?'sun':dow===6?'sat':''}" data-act="cal-day" data-d="${k}"><span class="n">${i}</span><span class="dots">${ty.map(x=>`<i class="${x}"></i>`).join('')}</span>${L.length?`<span class="lb">${esc(L[0].text.replace(/^[\[(][^\])]*[\])]\s*/,'').replace(/^\d{1,2}\/\d{1,2}\s*/,'').replace(/\s+/g,'').slice(0,4))}${L.length>1?'+'+(L.length-1):''}</span>`:''}</button>`}
+  g+=`<button class="ecd ${k<t?'past':''} ${k===t?'today':''} ${k===sel?'sel':''} ${dow===0?'sun':dow===6?'sat':''}" aria-label="${k} · ${L.length}건" aria-pressed="${k===sel}" data-act="cal-day" data-d="${k}"><span class="n">${i}</span><span class="dots">${ty.map(x=>`<i class="${x}"></i>`).join('')}</span>${L.length?`<span class="lb">${esc(L[0].text.replace(/^[\[(][^\])]*[\])]\s*/,'').replace(/^\d{1,2}\/\d{1,2}\s*/,'').replace(/\s+/g,'').slice(0,4))}${L.length>1?'+'+(L.length-1):''}</span>`:''}</button>`}
  const SL=M[sel]||[];const sd=new Date(sel+'T00:00:00');
- return `<div class="card ecal"><div class="row ecal-h"><button data-act="cal-mon" data-m="${mv(-1)}" aria-label="이전 달">‹</button><b>${d0.getFullYear()}년 ${d0.getMonth()+1}월</b><button data-act="cal-mon" data-m="${mv(1)}" aria-label="다음 달">›</button>${cur!==t.slice(0,7)?`<button class="ecal-t" data-act="cal-mon" data-m="${t.slice(0,7)}">오늘</button>`:''}</div>
+ return `<div class="card ecal"><div class="row ecal-h"><button data-act="cal-mon" data-m="${mv(-1)}" aria-label="이전 달">‹</button><b>${d0.getFullYear()}년 ${d0.getMonth()+1}월</b><button data-act="cal-mon" data-m="${mv(1)}" aria-label="다음 달">›</button>${sel!==t?`<button class="ecal-t" data-act="cal-mon" data-m="${t.slice(0,7)}">오늘</button>`:''}</div>
  <div class="ecal-g">${g}</div><div class="legend"><span><i style="background:var(--blue)"></i>일정</span><span><i style="background:var(--amber)"></i>할일 기한</span><span><i style="background:var(--mint)"></i>육아</span></div></div>
  <div class="card"><h3>${sd.getMonth()+1}월 ${sd.getDate()}일 ${WD[sd.getDay()]}요일 <button data-act="ev-new" data-d="${sel}">＋ 일정 추가</button></h3>${SL.length?SL.map(calRow).join(''):'<div class="empty">일정 없음</div>'}</div>${(()=>{const e2=addDays(t,14),N=calItems(addDays(t,1),e2),ds=Object.keys(N).sort().filter(d=>d!==sel);return ds.length?`<div class="card"><h3>앞으로 2주</h3>${ds.map(d=>{const dd=new Date(d+'T00:00:00'),n=daysBetween(t,d);return `<div class="cal-day"><div class="cdl">${n===1?'내일':`${dd.getMonth()+1}/${dd.getDate()} ${WD[dd.getDay()]} · D-${n}`}</div>${N[d].map(calRow).join('')}</div>`}).join('')}</div>`:''})()}`}
-function evSheet(date,id){const e=id?(S.events?.events||[]).find(x=>x.id===id):null;
+function evSheet(date,id){const e=id?visibleEvents().get(id):null;
+ if(id&&!e){toast('이미 지운 일정이에요');return}
  if(e){sheet(`<h2 style="word-break:keep-all">${esc(e.text)}</h2><div class="meta" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="chip blue">${esc(e.date)}${e.time?' '+esc(e.time):''}</span>${e.project?`<span class="chip">${esc(e.project)}</span>`:''}</div>
   <div class="muted" style="margin-bottom:14px">출처: ${e.src==='claude'?'Claude':e.src==='codex'?'Codex':'나'} · ${esc(e.created||'')}</div><button class="btn ghost" data-act="ev-del" data-id="${esc(e.id)}">일정 지우기</button>`);return}
  const s=sheet(`<h2>일정 추가</h2><input id="ev-tx" placeholder="무슨 일정?" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);margin-bottom:8px">
   <div style="display:flex;gap:8px"><input id="ev-d" type="date" value="${date}" style="flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--soft)"><input id="ev-t" type="time" style="width:120px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--soft)"></div>
   <button class="btn" data-act="ev-save" style="margin-top:10px">저장</button><div class="muted" style="margin-top:8px;text-align:center">대화 중에 Claude에게 "일정 넣어줘"라고 해도 여기 들어와요</div>`);
  setTimeout(()=>$('#ev-tx',s)?.focus(),60)}
-function evQueue(q){S.evQ.push(q);save('evQ');render();if(token())flushAll().catch(()=>{})}
+function sendPending(){
+  render();
+  if(!token())return;
+  flushAll().then(()=>{
+    if(!pendingN()&&S.syncErr==='오프라인')S.syncErr='';
+  }).catch(e=>{S.syncErr=errLabel(e)}).finally(render);
+}
+function evQueue(q){
+  S.evQ.push(q);
+  save('evQ');
+  sendPending();
+}
 async function flushEvents(){if(!S.evQ.length)return;
  for(let tryN=0;;tryN++){const r=await getJson('events.json');const d=r.data||{events:[]};d.events=d.events||[];const q=[...S.evQ];
   for(const o of q){if(o.op==='add'){if(!d.events.some(x=>x.id===o.ev.id))d.events.push(o.ev)}else d.events=d.events.filter(x=>x.id!==o.id)}
-  try{await putJson('events.json',d,r.sha,'app: 일정 '+q.map(o=>o.op).join(','));S.events=d;S.evQ=S.evQ.slice(q.length);save('evQ');save('events');break}
+  try{await putJson('events.json',d,r.sha,'app: 일정 '+q.map(o=>o.op).join(','));eventVersion++;S.events=d;S.evQ=S.evQ.filter(op=>!q.includes(op));save('evQ');save('events');break}
   catch(e){if(e.status!==409||tryN>=2)throw e}}}
 /* 오늘 탭: 오늘·다가오는 7일 일정 */
-function calTodayCard(){const t=ymd(),end=addDays(t,7);const M=calItems(t,end);const days=Object.keys(M).sort();
- if(!days.length)return `<div class="card"><h3>일정 <button data-tab-go="tasks" data-seg="cal">달력 ›</button></h3><div class="empty">7일 안 일정 없음</div></div>`;
- return `<div class="card"><h3>일정 <button data-tab-go="tasks" data-seg="cal">달력 ›</button></h3>${days.slice(0,4).map(d=>{const n=daysBetween(t,d);const dd=new Date(d+'T00:00:00');
-  return `<div class="cal-day"><div class="cdl">${n===0?'오늘':n===1?'내일':`${dd.getMonth()+1}/${dd.getDate()} ${WD[dd.getDay()]}`}</div>${M[d].slice(0,4).map(x=>(x.t==='due'&&S._shown?.add(x.id),calRow(x))).join('')}</div>`}).join('')}</div>`}
+function calTodayCard(){
+  const today=ymd();
+  const items=calItems(today,addDays(today,6));
+  const days=Object.keys(items).sort();
+  const upcoming=[];
+  for(const day of days){
+    for(const row of items[day]){
+      if(row.t!=='ev'&&S._shown?.has(row.id))continue;
+      upcoming.push({day,row});
+    }
+  }
+  const rows=upcoming.slice(0,4);
+  let body='',previous='';
+  for(const {day,row} of rows){
+    if(day!==previous){
+      const date=new Date(day+'T00:00');
+      const n=daysBetween(today,day);
+      const label=n===0?'오늘':n===1?'내일':(date.getMonth()+1)+'/'+date.getDate()+' '+WD[date.getDay()];
+      body+='<div class="cdl">'+label+'</div>';
+      previous=day;
+    }
+    if(row.t==='due')S._shown?.add(row.id);
+    body+=calRow(row);
+  }
+  const more=upcoming.length-rows.length;
+  return `<div class="card"><h3>일정 <span class="muted">오늘부터 7일</span><button data-tab-go="tasks" data-seg="cal">달력 ›</button></h3>
+    ${body||'<div class="muted">추가 일정이 없어요</div>'}
+    ${more?`<button class="link" data-tab-go="tasks" data-seg="cal">일정 ${more}건 더 보기 ›</button>`:''}
+    <button class="quick-add" data-act="ev-new" data-d="${today}">＋ 일정 추가</button></div>`;
+}
 
 /* ============ 육아 (데이터: hub-data/baby.json — 아이 날짜·지원금 상태는 비공개 저장소에만) ============ */
 const BD=864e5;
-const bbValid=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')&&!isNaN(new Date(v+'T00:00'));
+const bbToday=()=>new Date(ymd()+'T00:00');
+function bbValid(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const d=new Date(value+'T00:00');
+ return Number.isFinite(d.getTime())&&ymd(d)===value;
+}
 function bbKids(){return (S.baby?.kids||[]).map(k=>{const b=bbValid(k.born)?k.born:bbValid(k.due)?k.due:null;return b?{n:k.n,b,est:!bbValid(k.born)}:null}).filter(Boolean)}
 function bbAdd(s,m,dd){const d=new Date(s+'T00:00');const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));if(dd)d.setDate(d.getDate()+dd);return d}
 const bbD=d=>`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
-function bbAge(s){const b=new Date(s+'T00:00'),n=new Date();let m=(n.getFullYear()-b.getFullYear())*12+n.getMonth()-b.getMonth();if(n.getDate()<b.getDate())m--;return m}
+function bbAge(s){
+ const b=new Date(s+'T00:00'),today=bbToday();
+ const months=(today.getFullYear()-b.getFullYear())*12+today.getMonth()-b.getMonth();
+ return months-(today<bbAdd(s,months)?1:0);
+}
 const bbAgeT=m=>m<0?'태어나기 전':m<24?`${m}개월`:`만 ${Math.floor(m/12)}세 (${m}개월)`;
-function bbTag(a,z){const n=Date.now();if(z<n)return '<span class="chip">지남</span>';if(a<=n)return '<span class="chip mint">지금</span>';const dd=Math.ceil((a-n)/BD);return dd<=90?`<span class="chip amber">${dd}일 뒤</span>`:'<span class="chip">예정</span>'}
+function bbTag(a,z){
+ const today=bbToday();
+ if(z<today)return '<span class="chip">지남</span>';
+ if(+z===+today)return '<span class="chip amber">오늘까지</span>';
+ if(a<=today)return '<span class="chip mint">지금</span>';
+ const days=daysBetween(ymd(today),ymd(a));
+ return days<=90?`<span class="chip amber">${days}일 뒤</span>`:'<span class="chip">예정</span>';
+}
 const BB_CHK=[['건강검진 1차',0,0,14,35],['건강검진 2차',4,6],['건강검진 3차',9,12],['건강검진 4차',18,24],['건강검진 5차',30,36],['건강검진 6차',42,48],['건강검진 7차',54,60],['건강검진 8차',66,71],['구강검진 1차',18,29],['구강검진 2차',30,41],['구강검진 3차',42,53],['구강검진 4차',54,65]];
 const bbChkWin=(b,c)=>c[3]!=null?[bbAdd(b,0,c[3]),bbAdd(b,0,c[4])]:[bbAdd(b,c[1]),bbAdd(b,c[2]+1,-1)];
 const BB_VAX=[
  ['결핵(BCG)','1회',0,0,'4주 이내'],['B형간염','1차',0,0,'출생 시'],['B형간염','2차',1,1,''],['B형간염','3차',6,6,''],
- ['DTaP','1~3차',2,6,'2·4·6개월'],['DTaP','4차',15,18,''],['DTaP','5차',48,72,'4~6세'],['Tdap/Td','6차',132,144,'11~12세'],
- ['폴리오','1~2차',2,4,'2·4개월'],['폴리오','3차',6,18,''],['폴리오','4차',48,72,'4~6세'],
+ ['DTaP','1~3차',2,6,'2·4·6개월'],['DTaP','4차',15,18,''],['DTaP','5차',48,83,'4~6세'],['Tdap/Td','6차',132,155,'11~12세'],
+ ['폴리오','1~2차',2,4,'2·4개월'],['폴리오','3차',6,18,''],['폴리오','4차',48,83,'4~6세'],
  ['Hib','1~3차',2,6,'2·4·6개월'],['Hib','4차',12,15,''],['폐렴구균','1~3차',2,6,'2·4·6개월'],['폐렴구균','4차',12,15,''],
- ['로타바이러스','2~3회',2,6,'백신 종류에 따라 2회(2·4개월) 또는 3회(2·4·6개월)'],
- ['MMR','1차',12,15,''],['MMR','2차',48,72,'4~6세'],['수두','1회',12,15,''],['A형간염','1~2차',12,23,'6개월 간격 2회'],
- ['일본뇌염(불활성화)','1~2차',12,23,'1달 간격'],['일본뇌염(불활성화)','3차',24,35,''],['일본뇌염(불활성화)','4차',72,72,'6세'],['일본뇌염(불활성화)','5차',144,144,'12세'],
- ['일본뇌염(생백신)','1~2차',12,35,'불활성화 대신 고르면 2회로 끝'],['HPV','1~2차',132,144,'11~12세 · 2026년부터 남아도 무료'],
+ ['로타바이러스','2~3회',2,6,'2·4개월, 제품에 따라 6개월 추가. 1차는 생후 14주 6일까지, 완료는 8개월 0일까지'],
+ ['MMR','1차',12,15,''],['MMR','2차',48,83,'4~6세'],['수두','1회',12,15,''],['A형간염','1차',12,23,'2차는 1차 후 최소 6개월, 제품별 간격 확인'],
+ ['일본뇌염(불활성화)','1차',12,23,'1개월 뒤 2차, 2차에서 11개월 뒤 3차'],['일본뇌염(불활성화)','4차',72,83,'6세'],['일본뇌염(불활성화)','5차',144,155,'12세'],
+ ['일본뇌염(생백신)','1차',12,23,'1차에서 12개월 뒤 2차'],['HPV','1차',132,155,'2차 일정과 무료 대상 출생연도는 해당 연도 공고 확인'],
  ['인플루엔자','매년',6,168,'6개월~14세 무료 · 처음 맞는 9세 미만은 첫해 2회']];
 const BB_STAGE=[
  [0,1,'신생아 (0~1개월)',[['🏥 병원','B형간염 1차(출생)·BCG(4주 안) · 건강검진 1차(생후 14~35일) · 선천성 대사이상·난청 검사'],['😴 잠','바로 눕혀 재우기 · 단단한 매트에 아기 혼자, 베개·이불·인형 없이 · 같은 방, 다른 잠자리'],['🍼 먹기','원할 때 먹이기 · 체중은 검진 때 확인'],['🚗 안전','카시트 6세 미만 의무 · 신생아는 뒤보기'],['📝 행정','출생신고 출생 후 1개월 안 · 수당 한꺼번에 신청'],['🩸 B형간염','엄마가 B형간염 양성이면 출생 12시간 안 면역글로불린+접종(국가 지원) → 산전 검사 결과를 분만 병원과 공유']]],
  [2,5,'2~5개월',[['💉 접종','2·4개월: DTaP·폴리오·Hib·폐렴구균·로타'],['🏥 검진','건강검진 2차(4~6개월)'],['🧸 놀이','깨어 있을 때 엎드려 놀기(터미타임) · 말 걸고 눈 맞추기'],['🍼 먹기','WHO: 6개월까지 모유(또는 분유)만 · 이유식 시기는 소아과와 상의']]],
- [6,11,'6~11개월',[['💉 접종','6개월: B형간염 3차·DTaP·Hib·폐렴구균 3차 · 폴리오 3차 · 첫 독감(첫해 2회)'],['🏥 검진','건강검진 3차(9~12개월)'],['🥣 먹기','6개월 전후 이유식 시작 · 철분 많은 고기·달걀 · 꿀은 돌 전 금지'],['⚠️ 안전','기어 다니기 → 콘센트·계단·작은 물건 정리']]],
- [12,23,'12~23개월',[['💉 접종','12~15개월: MMR 1차·수두·Hib 4차·폐렴구균 4차 · A형간염 2회·일본뇌염 시작 · DTaP 4차(15~18개월)'],['🏥 검진','건강검진 4차(18~24개월) · 구강검진 1차(18~29개월) · 발달선별검사 같이'],['📺 화면','WHO: 2세 미만 영상 시청 권하지 않음'],['🗣 발달','걱정되면 서울아이발달지원센터(15~36개월) 무료 검사'],['💰 수당','부모급여 1세 월 50만 → 두 돌에 끝 · 기관 안 다니면 양육수당 월 10만']]],
- [24,35,'만 2세 (24~35개월)',[['💉 접종','일본뇌염 3차(불활성화) 또는 2차(생백신)'],['🏥 검진','건강검진 5차(30~36개월) · 구강검진 2차'],['📺 화면','WHO: 2~4세 하루 1시간 이하'],['🗣 언어','엄마 나라 말 꾸준히 → 가족센터 이중언어·언어발달 지원 무료'],['🏫 기관','유치원 가려면 만3세반 전년 11월 처음학교로']]],
- [36,71,'만 3~5세',[['🏫 기관','누리과정 지원 · 2027학년도부터 3~5세 무상교육·보육(예산 확정) · 3세반은 태어난 해+3년 3월'],['🏥 검진','건강검진 6~8차 · 구강검진 3~4차 · 불소 도포 무료'],['💉 접종','4~6세 추가 4종: DTaP 5차·폴리오 4차·MMR 2차·일본뇌염 — 만 7세 생일 전까지, 초등 입학 전에 끝내기(학교가 확인)'],['📝 입학','입학 전년 12월 취학통지서 → 예비소집']]],
- [72,143,'초등학생 (만 6~11세)',[['🏫 학교','서울 입학준비금 20만 · 늘봄 1~2학년 무료 · 3학년 방과후 이용권 · 무상급식'],['🦷 치아','서울 아동치과주치의 · 학교 건강검진'],['💉 접종','6세 일본뇌염 4차 · 11~12세 Tdap · HPV(12세, 남녀) · 매년 독감'],['💰 수당','아동수당 13세 미만까지(법 확정, 2030년 완성) → 끝나면 자녀세액공제 · 기본공제(1인 150만)는 20세 이하까지 별도']]],
- [144,227,'중·고등학생 (만 12~18세)',[['🏫 학교','서울 중·고 입학준비금 각 30만 · 고교 무상교육(국비 2027년 말 일몰 예정)'],['💉 접종','12세 일본뇌염 5차 · 독감 14세까지 무료'],['🪪 신분','주민등록증: 만 17세 생일 다음 달 1일부터 12개월 안 신청'],['💉 접종','중학교 입학 때 Tdap·HPV 접종 확인(학교)'],['🌏 국적','복수국적 아들은 만 18세 되는 해 3월 31일까지 국적 정리(이탈은 해외 주소 등 요건 있음)'],['🗳 선거','만 18세부터 선거권']]],
+ [6,11,'6~11개월',[['💉 접종','6개월: B형간염 3차·DTaP·Hib·폐렴구균 3차 · 폴리오 3차 · 독감은 이전 접종 기록과 해당 절기 기준 확인'],['🏥 검진','건강검진 3차(9~12개월)'],['🥣 먹기','6개월 전후 이유식 시작 · 철분 많은 고기·달걀 · 꿀은 돌 전 금지'],['⚠️ 안전','기어 다니기 → 콘센트·계단·작은 물건 정리']]],
+ [12,23,'12~23개월',[['💉 접종','12~15개월: MMR 1차·수두·Hib 4차·폐렴구균 4차 · A형간염·일본뇌염 1차(12~23개월) · DTaP 4차(15~18개월)'],['🏥 검진','건강검진 4차(18~24개월) · 구강검진 1차(18~29개월) · 발달선별검사 같이'],['📺 화면','WHO: 2세 미만 영상 시청 권하지 않음'],['🗣 발달','걱정되면 서울아이발달지원센터(15~36개월) 무료 검사'],['💰 수당','부모급여 1세 월 50만 → 두 돌에 끝 · 기관 안 다니면 양육수당 월 10만']]],
+ [24,35,'만 2세 (24~35개월)',[['💉 접종','A형간염 2차와 일본뇌염 후속 접종은 이전 접종일 확인'],['🏥 검진','건강검진 5차(30~36개월) · 구강검진 2차'],['📺 화면','WHO: 2~4세 하루 1시간 이하'],['🗣 언어','엄마 나라 말 꾸준히 → 가족센터 이중언어·언어발달 지원 무료'],['🏫 기관','유치원 가려면 만3세반 전년 11월 유보통합포털']]],
+ [36,71,'만 3~5세',[['🏫 기관','누리과정 지원 · 2027학년도부터 3~5세 무상교육·보육(예산 확정) · 3세반은 태어난 해+3년 3월'],['🏥 검진','건강검진 6~8차 · 구강검진 3~4차 · 보건소 불소 도포 대상 확인'],['💉 접종','4~6세 추가 4종: DTaP 5차·폴리오 4차·MMR 2차·일본뇌염 — 만 7세 생일 전까지, 초등 입학 전에 끝내기(학교가 확인)'],['📝 입학','입학 전년 12월 취학통지서 → 예비소집']]],
+ [72,143,'초등학생 (만 6~11세)',[['🏫 학교','서울 입학준비금 20만 · 늘봄 1~2학년 무료 · 3학년 방과후 이용권 · 무상급식'],['🦷 치아','서울 아동치과주치의 · 학교 건강검진'],['💉 접종','6세 일본뇌염 불활성화 4차 · 11~12세 Tdap · HPV(12세, 남녀) · 매년 독감'],['💰 수당','아동수당 13세 미만까지(법 확정, 2030년 완성) → 자녀세액공제는 해당 연도 요건 확인 · 기본공제(1인 150만)는 20세 이하까지 별도']]],
+ [144,227,'중·고등학생 (만 12~18세)',[['🏫 학교','서울 중·고 입학준비금 각 30만 · 고교 무상교육(국비 2027년 말 일몰 예정)'],['💉 접종','12세 일본뇌염 불활성화 5차 · 독감 14세까지 무료'],['🪪 신분','주민등록증: 만 17세 생일 다음 달 1일부터 12개월 안 신청'],['💉 접종','중학교 입학 때 Tdap·일본뇌염·HPV(여아) 확인 · 입학연도 기준 확인'],['🌏 국적','복수국적 아들은 만 18세 되는 해 3월 31일까지 국적 정리(이탈은 해외 주소 등 요건 있음)'],['🗳 선거','만 18세부터 선거권']]],
  [228,999,'성인 (만 19세~)',[['🎓 대학','국가장학금(소득 구간별)'],['🪖 병역','아들은 19세 되는 해 병역판정검사'],['🌏 국적','복수국적이면 만 22세 전 국적 선택'],['💰 증여','성년 자녀 증여 공제 10년 5천만']]]];
-function bbHdr(){const k=bbKids();if(!k.length)return '<div class="card muted">아이 날짜를 아직 못 받았어요. ⚙️ → 지금 동기화</div>';return '<div class="bb-kids">'+k.map(x=>`<div class="card"><b>${x.n}</b> ${bbD(new Date(x.b+'T00:00'))}${x.est?' 예정':''}<div class="muted">${bbAgeT(bbAge(x.b))}</div></div>`).join('')+'</div>'}
+function bbHdr(){const k=bbKids();if(!k.length)return '<div class="card muted">아이 날짜를 아직 못 받았어요. ⚙️ → 지금 동기화</div>';return '<div class="bb-kids">'+k.map(x=>`<div class="card"><b>${esc(x.n)}</b> ${bbD(new Date(x.b+'T00:00'))}${x.est?' 예정':''}<div class="muted">${bbAgeT(bbAge(x.b))}</div></div>`).join('')+'</div>'}
 /* 지원금 신청 기간: 숫자=임신 주차, pN=둘째 출생(예정) N일 뒤, 날짜 문자열 */
-function bbPD(x){if(x==null)return null;const k2=(S.baby?.kids||[])[1]||{};const b=bbValid(k2.born)?k2.born:k2.due;
- if(typeof x==='number'){if(!bbValid(k2.due))return null;return new Date(new Date(k2.due+'T00:00').getTime()-(40-x)*7*BD)}
- if(x[0]==='p'){if(!b)return null;return new Date(new Date(b+'T00:00').getTime()+(+x.slice(1))*BD)}return new Date(x+'T00:00')}
-function bbWin(g){const w=(S.baby?.gwin||{})[g.id];if(!w||g.f==='n'||g.id==='g15')return null;const t0=new Date();t0.setHours(0,0,0,0);
+function bbPD(x){
+ if(x==null)return null;
+ const k=(S.baby?.kids||[])[1]||{};
+ const b=bbValid(k.born)?k.born:k.due;
+ if(typeof x==='number')return bbValid(k.due)?bbAdd(k.due,0,(x-40)*7):null;
+ if(/^p-?\d+$/.test(x))return bbValid(b)?bbAdd(b,0,Number(x.slice(1))):null;
+ return bbValid(x)?new Date(x+'T00:00'):null;
+}
+function bbWin(g){const w=(S.baby?.gwin||{})[g.id];if(!w||g.f==='n'||g.id==='g15')return null;const t0=bbToday();
  const s=bbPD(w[0]),e=bbPD(w[1]);if(!s&&!e)return null;const st=e&&e<t0?'late':s&&s>t0?'soon':'now';
  const md=d=>`${d.getFullYear()!==t0.getFullYear()?String(d.getFullYear()).slice(2)+'년 ':''}${d.getMonth()+1}/${d.getDate()}`;
- const lab=st==='soon'?`${md(s)}부터${e?' ~ '+md(e):''} · ${Math.round((s-t0)/BD)}일 후`:st==='late'?`${md(e)} 마감 지남`:e?`~${md(e)} 마감 · D-${Math.round((e-t0)/BD)}`:'지금 신청 가능';
+ const lab=st==='soon'?`${md(s)}부터${e?' ~ '+md(e):''} · ${daysBetween(ymd(t0),ymd(s))}일 후`:st==='late'?`${md(e)} 마감 지남`:e?`~${md(e)} 마감 · D-${daysBetween(ymd(t0),ymd(e))}`:'지금 신청 가능';
  return{s,e,st,lab}}
-function bbUpcoming(){const out=[],n=Date.now(),lim=n+120*BD;
- for(const k of bbKids()){for(const c of BB_CHK){const[a,z]=bbChkWin(k.b,c);if(z>=n&&a<=lim)out.push({a,z,t:`${k.n} 영유아 ${c[0]}`,s:'무료 · 기간 지나면 소멸'})}
-  for(const v of BB_VAX){if(v[0]==='인플루엔자')continue;const a=bbAdd(k.b,v[2]),z=bbAdd(k.b,v[3]+1,-1);if(z>=n&&a<=lim)out.push({a,z,t:`${k.n} ${v[0]} ${v[1]}`,s:(v[4]?v[4]+' · ':'')+'맞았으면 넘기기'})}}
- return out.sort((x,y)=>x.a-y.a)}
+function bbVaxWin(b,v){
+ if(v[0]==='결핵(BCG)')return [bbAdd(b,0),bbAdd(b,0,28)];
+ if(v[0]==='B형간염'&&v[1]==='1차')return [bbAdd(b,0),bbAdd(b,0)];
+ return [bbAdd(b,v[2]),bbAdd(b,v[3]+1,-1)];
+}
+function bbUpcoming(){
+ const out=[],today=bbToday(),limit=bbAdd(ymd(today),0,120);
+ for(const k of bbKids()){
+  for(const c of BB_CHK){
+   const [a,z]=bbChkWin(k.b,c);
+   if(z<today||a>limit||S.baby.pg?.[`chk:${k.n}:${c[0]}`])continue;
+   out.push({a,z,t:`${k.n} ${c[0]}`,s:k.est?'예정일 기준':'기간 내 무료',p:'chk'});
+  }
+  for(const v of BB_VAX){
+   if(v[0]==='인플루엔자')continue;
+   const [a,z]=bbVaxWin(k.b,v);
+   if(z<today||a>limit)continue;
+   out.push({a,z,t:`${k.n} ${v[0]} ${v[1]}`,s:v[4]||'표준 접종 시기',p:'vax'});
+  }
+ }
+ return out.sort((x,y)=>Math.max(x.a,today)-Math.max(y.a,today)||x.z-y.z);
+}
+function bbRich(value){
+ return esc(value).replace(/&lt;b&gt;([^<>]*?)&lt;\/b&gt;/g,'<b>$1</b>');
+}
+function bbFocusGov(id){
+ const card=document.getElementById('bb-gov-'+id);
+ if(!card)return;
+ const fold=card.closest('.bb-fold');
+ if(fold)fold.open=true;
+ card.querySelector('details').open=true;
+ card.scrollIntoView({block:'center'});
+}
 const BB_ST=[['todo','신청할 것'],['app','신청함'],['get','받는 중'],['na','해당 없음']];
-function bbGovCard(g){const st=(S.baby?.pg||{})[g.id]||'',wn=bbWin(g),B=S.baby;
- return `<div class="card bb-g ${st?'st-'+st:''}"><div class="row" style="align-items:flex-start"><div style="min-width:0"><b>${g.ic} ${g.n}</b><div class="bb-amt">${g.a}</div>
- <div class="bb-chips">${wn?`<span class="chip ${wn.st==='late'?'red':wn.st==='now'?'mint':'blue'}">📅 ${wn.lab}</span>`:''}<span class="chip">${(B.fit||{})[g.f]||''}</span></div></div></div>
- <div class="bb-stb">${BB_ST.map(([k,v])=>`<button data-act="bb-pg" data-id="${g.id}" data-st="${k}" class="${st===k?'on':''}">${v}</button>`).join('')}</div>
- <details><summary>조건 · 언제 · 어디서</summary><div class="bb-dl"><p><b>조건</b> ${g.w}</p><p><b>언제</b> ${g.t}</p><p><b>어디서</b> ${g.h}${g.tel?' · '+g.tel:''}</p><p class="muted">${g.u?`<a href="${esc(g.u)}" target="_blank" rel="noopener">${g.src} ↗</a>`:g.src||''}</p></div></details></div>`}
+function bbGovCard(g){const st=BB_ST.find(([key])=>key===S.baby?.pg?.[g.id])?.[0]||'',wn=bbWin(g),B=S.baby;
+ let href='';
+ try{const u=new URL(g.u);if(u.protocol==='https:')href=u.href}catch{}
+ return `<div id="bb-gov-${esc(g.id)}" class="card bb-g ${st?'st-'+st:''}"><div class="row" style="align-items:flex-start"><div style="min-width:0"><b>${esc(g.ic)} ${esc(g.n)}</b><div class="bb-amt">${bbRich(g.a)}</div>
+ <div class="bb-chips">${wn?`<span class="chip ${wn.st==='late'?'red':wn.st==='now'?'mint':'blue'}">📅 ${wn.lab}</span>`:''}<span class="chip">${esc(B.fit?.[g.f])}</span></div></div></div>
+ <div class="bb-stb">${BB_ST.map(([k,v])=>`<button data-act="bb-pg" data-id="${esc(g.id)}" data-st="${k}" aria-pressed="${st===k}" class="${st===k?'on':''}">${v}</button>`).join('')}</div>
+ <details><summary>조건 · 언제 · 어디서</summary><div class="bb-dl"><p><b>조건</b> ${bbRich(g.w)}</p><p><b>언제</b> ${bbRich(g.t)}</p><p><b>어디서</b> ${bbRich(g.h)}${g.tel?' · '+esc(g.tel):''}</p><p class="muted">${href?`<a href="${esc(href)}" target="_blank" rel="noopener">${esc(g.src||'공식 안내')} ↗</a>`:esc(g.src)}</p></div></details></div>`}
 function bbGovH(){const B=S.baby,pg=B.pg||{};const W=(B.gov||[]).map(g=>({g,w:bbWin(g)})),fin=x=>['app','get','na'].includes(pg[x.g.id]);
  const cnt=k=>(B.gov||[]).filter(g=>k?pg[g.id]===k:!pg[g.id]).length;
- let h=`<div class="bb-sum">${[['','확인 안 함'],['todo','신청할 것'],['app','신청함'],['get','받는 중']].map(([k,v])=>`<div class="card"><b>${cnt(k)}</b><span>${v}</span></div>`).join('')}</div>`;
- const grp=[['⚠️ 마감 지남 — 확인 필요',W.filter(x=>x.w&&x.w.st==='late'&&!fin(x))],['🔥 지금 신청 가능 — 마감 빠른 순',W.filter(x=>x.w&&x.w.st==='now').sort((a,b)=>(a.w.e?+a.w.e:9e15)-(b.w.e?+b.w.e:9e15))],
-  ['📆 나중에 열림',W.filter(x=>x.w&&x.w.st==='soon').sort((a,b)=>a.w.s-b.w.s)],['📌 정해진 때 없음',W.filter(x=>!x.w&&x.g.f!=='n'&&x.g.id!=='g15')],
-  ['⏳ 시행 전·대상 아님',W.filter(x=>!x.w&&(x.g.f==='n'||x.g.id==='g15'))],['✔️ 마감 지남 (처리함)',W.filter(x=>x.w&&x.w.st==='late'&&fin(x))]];
+ let h=`<div class="muted bb-src">상태를 다시 누르면 해제됩니다. 처리한 항목은 아래에 모아둡니다.</div><div class="bb-sum">${[['','확인 안 함'],['todo','신청할 것'],['app','신청함'],['get','받는 중']].map(([k,v])=>`<div class="card"><b>${cnt(k)}</b><span>${v}</span></div>`).join('')}</div>`;
+ const grp=[['⚠️ 마감 지남 — 확인 필요',W.filter(x=>x.w&&x.w.st==='late'&&!fin(x))],['지금 신청 가능 · 마감순',W.filter(x=>!fin(x)&&x.w?.st==='now').sort((a,b)=>(a.w.e?+a.w.e:9e15)-(b.w.e?+b.w.e:9e15))],
+  ['📆 나중에 열림',W.filter(x=>!fin(x)&&x.w?.st==='soon').sort((a,b)=>a.w.s-b.w.s)],['📌 정해진 때 없음',W.filter(x=>!fin(x)&&!x.w&&x.g.f!=='n'&&x.g.id!=='g15')],
+  ['⏳ 시행 전·대상 아님',W.filter(x=>!fin(x)&&!x.w&&(x.g.f==='n'||x.g.id==='g15'))],['신청함 · 받는 중 · 해당 없음',W.filter(fin)]];
  grp.forEach(([t,a],k)=>{if(!a.length)return;h+=k>=3?`<details class="bb-fold"><summary>${t} ${a.length}</summary>${a.map(x=>bbGovCard(x.g)).join('')}</details>`:`<div class="bb-sec">${t} ${a.length}</div>${a.map(x=>bbGovCard(x.g)).join('')}`});
- return h+`<div class="muted bb-src">점검 ${esc(B.checked||'')} · 신청 전 공고문 최종 확인 · 버튼 다시 누르면 해제</div>`}
+ return h+`<div class="muted bb-src">점검 ${esc(B.checked||'')} · 신청 전 공고문 최종 확인</div>`}
 function bbAgeH(){let h=bbHdr();const ks=bbKids();
  for(const s of BB_STAGE){const who=ks.filter(k=>{const m=bbAge(k.b);return m>=s[0]&&m<=s[1]}).map(k=>k.n);
-  h+=`<details class="card bb-stage"${who.length?' open':''}><summary><b>${s[2]}</b>${who.length?`<span class="chip mint">지금 ${who.join('·')}</span>`:''}</summary>${s[3].map(x=>`<div class="bb-tip"><span>${x[0]}</span><div>${x[1]}</div></div>`).join('')}</details>`}
+  h+=`<details class="card bb-stage"${who.length?' open':''}><summary><b>${s[2]}</b>${who.length?`<span class="chip mint">지금 ${esc(who.join('·'))}</span>`:''}</summary>${s[3].map(x=>`<div class="bb-tip"><span>${x[0]}</span><div>${x[1]}</div></div>`).join('')}</details>`}
  return h+'<div class="muted bb-src">근거: 질병관리청 표준예방접종일정표(2026) · 건강보험 영유아검진 · WHO 보충식·신체활동·수면·화면 지침 · 미국소아과학회 안전수면 · 도로교통법. 소아과 판단이 우선.</div>'}
-function bbTbl(head,rows){return `<div class="card bb-tbl"><table><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table></div>`}
-function bbVaxH(){const ks=bbKids();return bbHdr()+'<div class="muted bb-src">질병관리청 표준일정(2026) · 실제 접종 기록은 <a href="https://nip.kdca.go.kr" target="_blank" rel="noopener">예방접종도우미</a></div>'+bbTbl(['백신','차수','권장',...ks.map(k=>k.n)],BB_VAX.map(v=>{const per=v[0]==='인플루엔자'?'6개월~ 매년':v[2]===v[3]?(v[2]<24?v[2]+'개월':v[2]/12+'세'):(v[3]<36?`${v[2]}~${v[3]}개월`:`${Math.floor(v[2]/12)}~${Math.floor(v[3]/12)}세`);
- return `<tr><td>${v[0]}${v[4]?`<div class="muted">${v[4]}</div>`:''}</td><td>${v[1]}</td><td>${per}</td>${ks.map(k=>{if(v[0]==='인플루엔자')return'<td>매년 가을</td>';const a=bbAdd(k.b,v[2]),z=bbAdd(k.b,v[3]+1,-1);return `<td>${v[2]===v[3]?bbD(a):bbD(a)+'~'+bbD(z)} ${bbTag(a,z)}</td>`}).join('')}</tr>`}))}
-function bbChkH(){const ks=bbKids();return bbHdr()+'<div class="muted bb-src">건강보험 영유아 건강검진 8회·구강검진 4회 · 기간 지나면 무료 끝 · 정확한 기간은 건강보험 앱</div>'+bbTbl(['검진','월령',...ks.map(k=>k.n)],BB_CHK.map(c=>`<tr><td>${c[0]}</td><td>${c[3]!=null?'14~35일':c[1]+'~'+c[2]+'개월'}</td>${ks.map(k=>{const[a,z]=bbChkWin(k.b,c);return `<td>${bbD(a)}~${bbD(z)} ${bbTag(a,z)}</td>`}).join('')}</tr>`))}
+function bbTbl(head,rows){return `<div class="card bb-tbl"><table><tr>${head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${rows.join('')}</table></div>`}
+function bbVaxH(){
+ const intro='<div class="muted bb-src">표준 권장 시기 · 개인별 접종 이력과 다음 차수는 <a href="https://nip.kdca.go.kr" target="_blank" rel="noopener">예방접종도우미</a>에서 확인하세요. 일본뇌염은 접종한 백신 종류를 따르세요.</div>';
+ return bbHdr()+intro+bbKids().map(k=>{
+  const rows=BB_VAX.map(v=>{
+   const [a,z]=bbVaxWin(k.b,v);
+   const yearly=v[0]==='인플루엔자';
+   const date=yearly?'매년 가을':bbD(a)+(+z===+a?'':' ~ '+bbD(z));
+   return `<tr><td><b>${v[0]}</b> ${v[1]}${v[4]?`<div class="muted">${v[4]}</div>`:''}</td><td>${date}<br>${yearly?'':bbTag(a,z)}</td></tr>`;
+  });
+  return `<details class="card bb-stage" open><summary><b>${esc(k.n)}${k.est?' · 예정일 기준':''}</b></summary>${bbTbl(['백신 · 차수','권장 시기'],rows)}</details>`;
+ }).join('');
+}
+function bbChkH(){
+ const intro='<div class="muted bb-src">건강 8회 · 구강 4회 · 정확한 무료 검진 기간은 건강보험 앱에서 확인하세요.</div>';
+ return bbHdr()+intro+bbKids().map(k=>{
+  const rows=BB_CHK.map(c=>{
+   const [a,z]=bbChkWin(k.b,c),key=`chk:${k.n}:${c[0]}`;
+   const done=!!S.baby.pg?.[key];
+   const period=c[3]!=null?'14~35일':c[1]+'~'+c[2]+'개월';
+   const check=!k.est&&a<=bbToday()?`<button class="btn ghost" data-act="bb-pg" data-id="${esc(key)}" data-st="get" aria-pressed="${done}">${done?'✓ 완료 · 취소':'받았어요'}</button>`:'';
+   return `<tr><td><b>${c[0]}</b><div class="muted">${period}</div>${done?'':bbTag(a,z)}</td><td>${bbD(a)} ~ ${bbD(z)}${check}</td></tr>`;
+  });
+  return `<details class="card bb-stage" open><summary><b>${esc(k.n)}${k.est?' · 예정일 기준':''}</b></summary>${bbTbl(['검진 · 월령','기간 · 기록'],rows)}</details>`;
+ }).join('');
+}
 function bbRoadH(){const ks=bbKids();if(!ks.length)return bbHdr();const ev=[];
  for(const k of ks){const y=+k.b.slice(0,4);const P=(d,t)=>ev.push({d,t:`${k.n} ${t}`});
-  P(new Date(y+2,10,1),"유치원 '처음학교로' 지원(만3세반, 11월경)");P(new Date(y+3,2,1),'만3세반 시작 · 무상교육·보육(2027 확대 기준)');P(new Date(y+6,11,1),'취학통지서(12월)');
-  P(new Date(y+7,2,1),'초등 입학 · 서울 입학준비금 20만');P(new Date(y+9,2,1),'초3 방과후 이용권');P(new Date(y+6,10,1),'초등 입학 전 4~6세 추가접종 4종 마감 확인(만 7세 생일 전)');P(bbAdd(k.b,156),'13세 — 아동수당 끝(법 확정) → 자녀세액공제');
-  P(new Date(y+13,2,1),'중학교 입학 · 입학준비금 30만 · 입학 접종 확인');P(new Date(y+16,2,1),'고등학교 입학 · 입학준비금 30만');P(bbAdd(k.b,205),'주민등록증 신청 시작(만 17세 다음 달 1일부터 12개월)');
+  P(new Date(y+2,10,1),"유치원 '유보통합포털' 지원(만3세반, 11월경)");P(new Date(y+3,2,1),'만3세반 시작 · 무상교육·보육(2027 확대 기준)');P(new Date(y+6,11,1),'취학통지서(12월)');
+  P(new Date(y+7,2,1),'초등 입학 · 서울 입학준비금 20만');P(new Date(y+9,2,1),'초3 방과후 이용권');P(new Date(y+6,10,1),'초등 입학 전 4~6세 추가접종 4종 마감 확인(만 7세 생일 전)');P(bbAdd(k.b,156),'13세 — 아동수당 종료 월·해당 연도 자녀세액공제 요건 확인');
+  P(new Date(y+13,2,1),'중학교 입학 · 입학준비금 30만 · 입학 접종 확인');P(new Date(y+16,2,1),'고등학교 입학 · 입학준비금 30만');P(new Date(y+17,Number(k.b.slice(5,7)),1),'주민등록증 신청 시작(만 17세 다음 달 1일부터 12개월)');
   P(new Date(y+18,2,31),'(복수국적 아들) 국적이탈 신고 마지막 날 · 해외 주소 등 요건');P(bbAdd(k.b,216),'만 18세 — 선거권');P(new Date(y+18,10,15),'수능(11월)');P(bbAdd(k.b,228),'성인 · (아들) 19세 되는 해 병역판정검사');P(bbAdd(k.b,264,-1),'(복수국적) 국적 선택 마감 — 만 22세 전')}
  ev.push({d:new Date(2027,11,31),t:'다자녀 자동차 취득세 감면 마감(연장 안 되면)'});ev.push({d:new Date(2030,0,1),t:'아동수당 13세 미만 확대 완료(법 확정)'});
  if(ks.length>=2){const o=ks[0],l=ks[ks.length-1];ev.push({d:bbAdd(o.b,228,-1),t:'두 자녀 모두 18세 이하 마지막 날 — 서울 하수도 다자녀 30% 감면 끝'});ev.push({d:bbAdd(l.b,228,-1),t:'막내 18세 이하 마지막 날 — 다둥이 행복카드 끝'})}
  ev.sort((a,b)=>a.d-b.d);let h=bbHdr(),yy=0;
- for(const e of ev){const y=e.d.getFullYear();if(y!==yy){h+=`<div class="bb-sec">${y}${ks.map(k=>` · ${k.n} 만 ${y-+k.b.slice(0,4)}세`).join('')}</div>`;yy=y}
-  h+=`<div class="card bb-re ${e.d<Date.now()?'past':''}"><span class="muted">${e.d.getMonth()+1}월</span> ${e.t}</div>`}
+ for(const e of ev){const y=e.d.getFullYear();if(y!==yy){h+=`<div class="bb-sec">${y}${ks.map(k=>` · ${esc(k.n)} ${y<+k.b.slice(0,4)?'출생 전':y===+k.b.slice(0,4)?'출생':'만 '+(y-+k.b.slice(0,4))+'세 되는 해'}`).join('')}</div>`;yy=y}
+  h+=`<div class="card bb-re ${e.d<bbToday()?'past':''}"><span class="muted">${e.d.getMonth()+1}월</span> ${esc(e.t)}</div>`}
  return h+'<div class="muted bb-src">학년은 태어난 해 기준 · 정책은 바뀔 수 있어 매달 점검</div>'}
-function bbMoneyH(){return bbHdr()+'<div class="bb-sec">받는 돈 — 아이 한 명 기준 (지금 제도 유지 가정)</div>'+bbTbl(['항목','2026년까지 출생','2027년부터 출생'],[
- '<tr><td>출생 직후</td><td>첫만남이용권 200만(첫째)·300만(둘째~)</td><td>아이맞이지원금 첫째 1,000만·둘째 1,200만 (예산 확정·본회의 전)</td></tr>',
- '<tr><td>0~1세</td><td>부모급여 0세 월 100만·1세 월 50만</td><td>아이맞이지원금에 포함</td></tr>',
- '<tr><td>0~12세</td><td>아동수당 월 10만 (13세 미만까지 확대, 법 확정)</td><td>아동기본수당 월 20만 (예산 확정·본회의 전)</td></tr>',
+function bbMoneyH(){return bbHdr()+'<div class="bb-sec">받는 돈 — 아이 한 명 기준 (지금 제도 유지 가정)</div>'+bbTbl(['항목','2026년까지 출생','2027년 출생 개편안'],[
+ '<tr><td>출생 지원</td><td>첫만남이용권 200만(첫째)·300만(둘째~)</td><td>아이맞이지원금 첫째 1,000만·둘째 1,200만 (예산 확정·본회의 전)</td></tr>',
+ '<tr><td>0~1세</td><td>부모급여 0세 월 100만·1세 월 50만</td><td>부모급여 대체 예정 · 가정보육 시 월 30만 추가안</td></tr>',
+ '<tr><td>0~12세</td><td>아동수당 월 10만 (13세 미만까지 확대, 법 확정)</td><td>아동기본수당 기본지역 월 20만 예정(현금 10만 + 지역상품권 등 10만)</td></tr>',
  '<tr><td>2~6세</td><td colspan=2>기관 안 다니면 양육수당 월 10만 / 다니면 보육료·유아학비</td></tr>',
  '<tr><td>학교</td><td colspan=2>서울 입학준비금 초 20만·중 30만·고 30만 · 무상급식 · 늘봄(초1~2)</td></tr>'])+
  `<div class="bb-sec">준비 방법 (일반 원칙 · 투자 상품 추천 아님)</div><div class="card">
  <div class="bb-tip"><span>🏦 통장</span><div>수당을 모으려면 아이 명의로. 부모가 넣는 돈은 증여라 아래 한도 기억</div></div>
- <div class="bb-tip"><span>🧾 증여</span><div>미성년 10년 합산 2천만, 성년 5천만 공제. 0세·10세·20세에 나눠 최대 9천만. 공제 안이라도 홈택스 증여 신고해 두면 나중에 자금 출처 증명이 쉬움</div></div>
+ <div class="bb-tip"><span>🧾 증여</span><div>미성년 10년 합산 2천만, 성년 5천만 공제. 과거 증여와 공제 사용 내역 확인. 공제 안이라도 홈택스 증여 신고해 두면 나중에 자금 출처 증명이 쉬움</div></div>
  <div class="bb-tip"><span>🏠 청약</span><div>미성년 기간 납입 인정 범위 있음 — 가입 전 최신 기준 확인</div></div>
  <div class="bb-tip"><span>📚 교육비</span><div>2025 사교육비 조사: 전국 1인당 월 45.8만, 서울 참여 학생 월 80.3만(교육부·국가데이터처 2026.3)</div></div>
- <div class="bb-tip"><span>🧮 세금</span><div>출산 다음 해 연말정산: 산후조리원 의료비 인정 200만 한도 · 자녀 기본공제 1인 150만(20세 이하, 부부 중 한 명만) · 아동수당 끝나는 나이부터 자녀세액공제</div></div>
+ <div class="bb-tip"><span>🧮 세금</span><div>출산 다음 해 연말정산: 산후조리원 의료비 인정 200만 한도 · 자녀 기본공제 1인 150만(20세 이하, 부부 중 한 명만) · 자녀세액공제는 귀속연도별 나이·기본공제 요건 확인</div></div>
  <div class="bb-tip"><span>🎁 부모 증여</span><div>출산 후 2년 안에 부모가 조부모에게 받는 증여는 혼인·출산 합산 최대 1억 추가공제(자녀 공제와 별개) — 해당할 때 세무 확인</div></div></div>`}
 function bbMultiH(){return `<div class="card">
  <div class="bb-tip"><span>🗣 언어</span><div>엄마는 엄마 나라 말로 꾸준히. 가족센터 이중언어 교육(18세 이하)·언어발달 지원(12세 이하) 무료 · 다누리 1577-1366</div></div>
- <div class="bb-tip"><span>🪪 체류</span><div>엄마 체류기간 만료일 미리 확인 · 결혼이민(F-6) 2년 이상이면 영주(F-5) 신청 자격 · 귀화는 별도 심사 · 1345</div></div>
- <div class="bb-tip"><span>🌏 국적</span><div>한국 국적은 출생으로 자동. 엄마 나라 국적은 출생 등록 때 부모 합의 등 그 나라 국적법에 따라 정해짐 → 갖게 되면 복수국적 → <b>아들은 만 18세 되는 해 3월 31일까지</b> 정리 안 하면 병역 뒤에만 이탈 가능 · 누구든 <b>만 22세 전</b> 국적 선택(외국국적 불행사 서약 가능). 엄마 나라 등록 여부는 출생 후 결정</div></div>
+ <div class="bb-tip"><span>🪪 체류</span><div>엄마 체류기간 만료일 미리 확인 · 결혼이민(F-6) 영주 전환은 체류기간·혼인 또는 양육 상황·품행·생계·기본소양 등 확인 · 귀화는 별도 심사 · 1345</div></div>
+ <div class="bb-tip"><span>🌏 국적</span><div>출생 당시 부모 중 한 명이 한국 국민이면 원칙적으로 한국 국적 취득. 엄마 나라 국적은 출생 등록 때 부모 합의 등 그 나라 국적법에 따라 정해짐 → 갖게 되면 복수국적 → <b>아들은 만 18세 되는 해 3월 31일까지</b> 국적이탈 신고 기한 및 해외 주소 요건 확인. 예외 허가·병역 관련 제한은 재외공관 상담. 선천적 복수국적자의 일반 선택 기한은 만 22세 전이며 병역 등 예외 확인. 엄마 나라 등록 여부는 출생 후 결정</div></div>
  <div class="bb-tip"><span>🏥 통역</span><div>이주여성 건강관리 지원(의료통역·출산교실) · 가족센터 방문교육</div></div>
  <div class="bb-tip"><span>🏫 학교</span><div>이주배경학생 지원(한국어학급·통역)은 학교에 신청 · 가족센터 교육활동비·서울런은 소득 기준 따로</div></div>
  <div class="bb-tip"><span>📄 서류</span><div>엄마 명의 신청엔 외국인등록사실증명 + 가족 주민등록등본(외국인 배우자 표시)이 자주 필요</div></div></div>
  <div class="muted bb-src">근거: 국적법, 외교부 국적이탈 안내, 가족센터 사업, 서울시 다문화가족 지원</div>`}
 function bbUpdH(){const B=S.baby;return `<div class="card"><div class="bb-tip"><span>🔄 방식</span><div>매달 1일 09:10 자동 점검(진행 중인 법·예산, 서울시 새 공고) → 바뀐 게 있으면 할일에 "육아사전 반영해"로 올라옴 → Claude가 확인 후 반영</div></div>
  <div class="bb-tip"><span>📌 확인 중</span><div>아이맞이지원금·아동기본수당 본회의·공포(12/7 복지위 통과) · 자동차 취득세 감면 연장 · 1인 자영업자 육아수당 시행 · 고교 무상교육 국비 일몰 후</div></div></div>
- <div class="bb-sec">새 소식 · 마지막 점검 ${esc(B.checked||'')}</div><div class="card">${(B.log||[]).map(l=>`<div class="bb-tip"><span>${esc(l.d)}</span><div>${l.t}</div></div>`).join('')}</div>`}
+ <div class="bb-sec">새 소식 · 마지막 점검 ${esc(B.checked||'')}</div><div class="card">${(B.log||[]).map(l=>`<div class="bb-tip"><span>${esc(l.d)}</span><div>${bbRich(l.t)}</div></div>`).join('')}</div>`}
 const BB_SUB={gov:['🏛 지원금 체크',bbGovH],age:['🧒 나이별 가이드',bbAgeH],vax:['💉 예방접종',bbVaxH],chk:['🩺 영유아 검진',bbChkH],road:['🗺 성인까지 로드맵',bbRoadH],money:['💰 돈 준비',bbMoneyH],multi:['🌏 다문화·국적',bbMultiH],upd:['🔄 점검 기록',bbUpdH]};
 function viewBaby(){const B=S.baby;const sub=BB_SUB[S.bbSub];
  if(!B)return `<header class="top"><div><h1>육아</h1></div>${RB()}<button class="icon-btn" data-act="settings" aria-label="설정">${GEAR}</button></header><div class="card"><div class="empty">${token()?'육아 기록을 아직 못 받았어요. ⚙️ → 지금 동기화':'⚙️에서 토큰을 연결하면 보여요'}</div></div>`;
@@ -1229,35 +1510,49 @@ function viewBaby(){const B=S.baby;const sub=BB_SUB[S.bbSub];
  const gnow=(B.gov||[]).map(g=>({g,w:bbWin(g)})).filter(x=>x.w&&x.w.st==='now'&&!['app','get','na'].includes(pg[x.g.id])).sort((a,b)=>(a.w.e?+a.w.e:9e15)-(b.w.e?+b.w.e:9e15));
  const r=(ic,t,d,p)=>`<button class="bb-row" data-act="bb-go" data-p="${p}"><span class="ic">${ic}</span><span class="tx"><b>${t}</b><span class="muted">${d}</span></span><span class="muted">›</span></button>`;
  return `<header class="top"><div><div class="sub">임신부터 성인까지 · 점검 ${esc(B.checked||'')}</div><h1>육아</h1></div>${MB()}${RB()}</header>${bbHdr()}
- <div class="card"><h3>다가오는 아이 일정 <span class="muted">120일 안</span></h3>${up.length?up.slice(0,8).map(u=>`<div class="row bb-u"><div style="min-width:0"><b>${u.t}</b><div class="muted">${bbD(u.a)} ~ ${bbD(u.z)} · ${u.s}</div></div>${bbTag(u.a,u.z)}</div>`).join(''):'<div class="muted">120일 안 검진·접종 없음</div>'}</div>
- <div class="card"><h3>지금 신청할 지원금 <button data-act="bb-go" data-p="gov">전체 ${(B.gov||[]).length}개 ›</button></h3>${gnow.length?gnow.slice(0,5).map(x=>`<div class="row bb-u"><div style="min-width:0"><b>${x.g.ic} ${x.g.n}</b><div class="muted">${x.g.a}</div></div><span class="chip ${pg[x.g.id]==='todo'?'amber':'mint'}">${x.w.e?'D-'+Math.round((x.w.e-Date.now())/BD):'마감 없음'}</span></div>`).join(''):'<div class="muted">지금 열린 것 중 남은 신청 없음</div>'}</div>
+ <div class="card"><h3>다가오는 아이 일정 <span class="muted">120일 안${up.length>5?` · ${up.length}건`:''}</span></h3>${up.length?up.slice(0,S.showUpcoming?up.length:5).map(u=>`<button class="row bb-u" style="width:100%;text-align:left" data-act="bb-go" data-p="${u.p}"><div style="min-width:0"><b>${esc(u.t)}</b><div class="muted">${bbD(u.a)} ~ ${bbD(u.z)} · ${esc(u.s)}</div></div>${bbTag(u.a,u.z)}</button>`).join(''):'<div class="muted">120일 안 검진·접종 없음</div>'}${up.length>5?`<button class="quick-add" data-act="more-upcoming">${S.showUpcoming?'접기':(up.length-5)+'건 더 보기'}</button>`:''}</div>
+ <div class="card"><h3>지금 신청할 지원금 <button data-act="bb-go" data-p="gov">전체 ${(B.gov||[]).length}개 ›</button></h3>${gnow.length?gnow.slice(0,5).map(x=>`<button class="row bb-u" style="width:100%;text-align:left" data-act="bb-go" data-p="gov" data-gid="${esc(x.g.id)}"><div style="min-width:0"><b>${esc(x.g.ic)} ${esc(x.g.n)}</b><div class="muted">${bbRich(x.g.a)}</div></div><span class="chip ${pg[x.g.id]==='todo'?'amber':'mint'}">${x.w.e?dueLabel(ymd(x.w.e)):'마감 없음'}</span></button>`).join(''):'<div class="muted">지금 열린 것 중 남은 신청 없음</div>'}</div>
  <div class="card bb-menu">${r('🏛','지원금 체크','나라·서울 지원금 — 신청 시기별, 상태 표시','gov')}${r('🧒','나이별 가이드','먹기·잠·안전·발달·병원 — 지금 나이 먼저','age')}${r('💉','예방접종','질병청 2026 표준일정 · 아이별 날짜','vax')}${r('🩺','영유아 검진','건강 8회·구강 4회 · 아이별 기간','chk')}${r('🗺','성인까지 로드맵','입학·수당 끝·국적·병역 연도별','road')}${r('💰','돈 준비','받는 돈 · 증여 공제 · 교육비','money')}${r('🌏','다문화·국적','언어·체류·복수국적 기한','multi')}${r('🔄','점검 기록','바뀐 것 · 매달 자동 점검','upd')}</div>`}
 /* 지원금 상태 저장: 화면 먼저 바꾸고 대기열로 hub-data/baby.json 에 반영 */
+
 function bbSetPg(id,st){S.baby.pg=S.baby.pg||{};const cur=S.baby.pg[id]||'';const v=cur===st?'':st;if(v)S.baby.pg[id]=v;else delete S.baby.pg[id];
- S.bbQ[id]=v;save('baby');save('bbQ');render();if(token())flushAll().catch(()=>{})}
+ S.bbQ[id]=v;save('bbQ');save('baby');sendPending();
+ if(S.bbSub==='gov')toast(BB_ST.find(([key])=>key===v)?.[1]||'상태를 해제했어요')}
 async function flushBaby(){const ids=Object.keys(S.bbQ);if(!ids.length)return;
- for(let tryN=0;;tryN++){const r=await getJson('baby.json');if(!r.data)return;const q={...S.bbQ};r.data.pg=r.data.pg||{};
+ for(let tryN=0;;tryN++){const r=await getJson('baby.json');if(!r.data)throw Object.assign(new Error('baby.json'),{status:404});const q={...S.bbQ};r.data.pg=r.data.pg||{};
   for(const[k,v]of Object.entries(q)){if(v)r.data.pg[k]=v;else delete r.data.pg[k]}
-  try{await putJson('baby.json',r.data,r.sha,'app: 지원금 상태 '+Object.keys(q).join(','));S.baby=r.data;for(const k of Object.keys(q))if(S.bbQ[k]===q[k])delete S.bbQ[k];save('bbQ');save('baby');break}
+  try{await putJson('baby.json',r.data,r.sha,'app: 지원금 상태 '+Object.keys(q).join(','));
+    babyVersion++;
+    for(const k of Object.keys(q))if(S.bbQ[k]===q[k])delete S.bbQ[k];
+    S.baby=pendingBaby(r.data);
+    save('bbQ');save('baby');break}
   catch(e){if(e.status!==409||tryN>=2)throw e}}}
 
 function render(){
   const v={today:viewToday,tasks:viewTasks,cards:viewCards,health:viewHealth,lotto:viewLotto,baby:viewBaby}[S.tab]||viewToday;
+  const activeSteps=document.activeElement?.id==='steps'?document.activeElement:null;
+  const stepDraft=activeSteps?.value;
   const y=window.scrollY,focusId=document.activeElement?.id,sel=document.activeElement?.selectionStart;
   $('#app').innerHTML=v();
   {const on=$('#app .seg button.on');if(on){const sg=on.parentElement;const l=on.offsetLeft,r=l+on.offsetWidth;if(l<sg.scrollLeft||r>sg.scrollLeft+sg.clientWidth)sg.scrollLeft=Math.max(0,l-16)}}
   $$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
   const urg=urgentItems().length;const bt=$('#bdg-today');bt.hidden=!urg;bt.textContent=urg;
-  const memoN=(S.inbox||[]).length+S.memoQ.length;const bk=$('#bdg-tasks');bk.hidden=true;
+  const bk=$('#bdg-tasks');
+  const todayEvents=[...visibleEvents().values()].filter(x=>x.date===ymd()).length;
+  bk.hidden=!todayEvents||S.tab==='tasks';
+  bk.textContent=todayEvents;
+  bk.parentElement.setAttribute('aria-label','일정 · 오늘 등록 일정 '+todayEvents+'건');
   const lb=$('#bdg-lotto'),lr=ltLeft();lb.hidden=!lr||S.tab==='lotto'||kstNow().day<5;lb.textContent=lr;
   {const bb=$('#bdg-baby');const n=S.baby?(S.baby.gov||[]).filter(g=>(S.baby.pg||{})[g.id]==='todo').length:0;bb.hidden=!n||S.tab==='baby';bb.textContent=n}
   const{due,fresh}=dueList('all');const bc=$('#bdg-cards');bc.hidden=!(due.length+fresh.length)||S.tab==='cards';bc.textContent=due.length+fresh.length;
+  const steps=$('#steps');
+  if(activeSteps&&steps&&steps.dataset.day===activeSteps.dataset.day)steps.value=stepDraft;
   if(focusId){const el=document.getElementById(focusId);if(el){el.focus();try{el.setSelectionRange(sel,sel)}catch(e){}}}
   window.scrollTo(0,y);
 }
 document.addEventListener('click',async e=>{
-  const tb=e.target.closest('[data-tab]');if(tb&&tb.closest('nav')){S.forceNight=false;if(S.tab==='lotto'&&tb.dataset.tab!=='lotto')S.ltShow={};S.bbSub='';S.tab=tb.dataset.tab;ls.set('hub-tab',S.tab);window.scrollTo(0,0);render();return}
-  const go=e.target.closest('[data-tab-go]');if(go){if(S.tab==='lotto')S.ltShow={};if(go.dataset.seg)S.taskSeg=go.dataset.seg;S.tab=go.dataset.tabGo;ls.set('hub-tab',S.tab);window.scrollTo(0,0);render();return}
+  const tb=e.target.closest('[data-tab]');if(tb&&tb.closest('nav')){S.forceNight=false;if(S.tab==='lotto'&&tb.dataset.tab!=='lotto')relock();S.bbSub='';S.tab=tb.dataset.tab;ls.set('hub-tab',S.tab);window.scrollTo(0,0);render();return}
+  const go=e.target.closest('[data-tab-go]');if(go){if(S.tab==='lotto')relock();if(go.dataset.seg)S.taskSeg=go.dataset.seg;S.tab=go.dataset.tabGo;ls.set('hub-tab',S.tab);window.scrollTo(0,0);render();return}
   const sg=e.target.closest('[data-seg]');if(sg){S.taskSeg=sg.dataset.seg;render();return}
   const tk=e.target.closest('.task[data-id]');if(tk&&!e.target.closest('.scrim')){taskSheet(tk.dataset.id,tk.dataset.kind);return}
   const dc=e.target.closest('[data-card]');if(dc&&!dc.dataset.act){cardSheet(dc.dataset.card);return}
@@ -1276,10 +1571,16 @@ document.addEventListener('click',async e=>{
   else if(act==='nightday'){S.nightDay=a.dataset.d;render()}
   else if(act==='gym-undo'){setDaily(today,{gym:false});render();toast('운동 기록을 지웠어요')}
   else if(act==='open-task'){taskSheet(a.dataset.id,a.dataset.kind)}
-  else if(act==='steps-open'){S.nightDay=ymd();S.forceNight=true;render()}
+  else if(act==='steps-open'){
+    S.nightDay=ymd();S.forceNight=true;render();
+    const field=$('#steps');
+    field?.focus();field?.select();
+    field?.scrollIntoView({block:'center'});
+  }
   else if(act==='card-req'){const w=a.dataset.w;S.memoQ.push({id:memoId(),text:`[카드 요청] ${w}`,at:new Date().toISOString()});save('memoQ');S.cardReq=(S.cardReq||[]).concat(w);render();if(token())flushAll().then(()=>toast('카드 요청 접수 · 다음 출근길 복습에 들어가요'),()=>toast('폰에 보관 · 연결되면 보내요'));else toast('폰에 저장했어요')}
   else if(act==='drink'){const v=(S.daily[today]||{}).drink;setDaily(today,{drink:v===false?true:false});render()}
-  else if(act==='bb-go'){S.bbSub=a.dataset.p||'';window.scrollTo(0,0);render()}
+  else if(act==='more-upcoming'){S.showUpcoming=!S.showUpcoming;render()}
+  else if(act==='bb-go'){S.tab='baby';ls.set('hub-tab','baby');S.bbSub=a.dataset.p||'';window.scrollTo(0,0);render();if(a.dataset.gid)bbFocusGov(a.dataset.gid)}
   else if(act==='bb-pg'){bbSetPg(a.dataset.id,a.dataset.st)}
   else if(act==='settings')settingsSheet();
   else if(act==='memo')memoSheet();
@@ -1292,17 +1593,37 @@ document.addEventListener('click',async e=>{
   else if(['quiz','spot','examples','quiz-pick','spot-pick','spot-check','spot-rule','ex-step','gm-next','gm-close'].includes(act))gmAct(act,a);
   else if(act==='lt-copy'){const t=a.dataset.t;navigator.clipboard?.writeText(t).then(()=>toast('복사했어요'),()=>toast('복사 실패'))}
   else if(act==='lt-open'){const r=a.dataset.r;if(S.ltShow[r])delete S.ltShow[r];else{S.ltShow[r]=1;S.ltSeen[r]=1;save('ltSeen')}render()}
-  else if(act==='lt-total'){if(S.ltShow.total){S.ltShow.total=false;render()}else pinSheet(S.lock?.lottoTotal?'check':'set')}
+  else if(act==='lt-total')openTotal();
   else if(act==='pin-set'||act==='pin-check')pinAct(act);
   else if(act==='backup')backup();
   else if(act==='memo-save')saveMemo();
-  else if(act==='hide-board'){const hd=ls.get('hub-hidden',{});hd[a.dataset.tx]=ymd();ls.set('hub-hidden',hd);closeSheet();render();toast('목록에서 뺐어요')}
-  else if(act==='cal-day'){S.calDay=a.dataset.d;render()}
-  else if(act==='cal-mon'){S.calMon=a.dataset.m;S.calDay='';render()}
+  else if(act==='hide-board'){const hd=ls.get('hub-hidden',{});hd[a.dataset.tx]=ymd();ls.set('hub-hidden',hd);closeSheet();render();
+    const bar=document.createElement('div');
+    bar.className='toast';
+    bar.innerHTML='목록에서 뺐어요　<button style="color:inherit;text-decoration:underline">되돌리기</button>';
+    bar.style.pointerEvents='auto';
+    bar.querySelector('button').onclick=()=>{
+      const current=ls.get('hub-hidden',{});
+      delete current[a.dataset.tx];ls.set('hub-hidden',current);
+      bar.remove();render();
+    };
+    document.body.append(bar);setTimeout(()=>bar.remove(),5000)}
+  else if(act==='cal-day'){S.calDay=a.dataset.d;
+    S.monthDays??={};
+    S.monthDays[S.calDay.slice(0,7)]=S.calDay;
+    render()}
+  else if(act==='cal-mon'){S.calMon=a.dataset.m;
+    S.calDay=a.classList.contains('ecal-t')?ymd():S.monthDays?.[S.calMon]||'';
+    render()}
   else if(act==='ev-new')evSheet(a.dataset.d||ymd());
   else if(act==='ev-open')evSheet('',a.dataset.id);
-  else if(act==='ev-save'){const tx=$('#ev-tx').value.trim(),d=$('#ev-d').value,tm=$('#ev-t').value;if(!tx||!d){toast('내용과 날짜를 넣어 주세요');return}const ev={id:evId(),date:d,text:tx,src:'user',created:ymd()};if(tm)ev.time=tm;closeSheet();S.calDay=d;S.calMon=d.slice(0,7);evQueue({op:'add',ev});toast('일정 저장')}
-  else if(act==='ev-del'){const id=a.dataset.id;closeSheet();if(S.events)S.events.events=(S.events.events||[]).filter(x=>x.id!==id);const qi=S.evQ.findIndex(q=>q.op==='add'&&q.ev.id===id);if(qi>=0){S.evQ.splice(qi,1);save('evQ');render()}else evQueue({op:'del',id});toast('일정 지움')}
+  else if(act==='ev-save'){const tx=$('#ev-tx').value.trim(),d=$('#ev-d').value,tm=$('#ev-t').value;if(!tx||!d){toast('내용과 날짜를 넣어 주세요');return}const ev={id:evId(),date:d,text:tx,src:'user',created:ymd()};if(tm)ev.time=tm;closeSheet();S.calDay=d;S.calMon=d.slice(0,7);S.monthDays??={};S.monthDays[S.calMon]=d;evQueue({op:'add',ev});toast('일정 저장')}
+  else if(act==='ev-del'){
+    const id=a.dataset.id;
+    closeSheet();
+    evQueue({op:'del',id});
+    toast('일정 지움');
+  }
   else if(act==='bb-done'){closeSheet();bbSetPg(a.dataset.id,a.dataset.st);toast('반영했어요')}
   else if(act==='bb-goto'){closeSheet();S.tab='baby';ls.set('hub-tab','baby');S.bbSub=a.dataset.p;window.scrollTo(0,0);render()}
   else if(act==='task-done')taskDone(a.dataset.id);
@@ -1331,11 +1652,18 @@ function loadCards(j){if(j&&j.cards){S.cards=j.cards.map((c,i)=>({...c,ord:i}));
 (async function init(){
   loadCards(ls.get('hub-cards',null));
   render();
-  let lastDay=ymd();setInterval(()=>{if(ymd()!==lastDay){lastDay=ymd();render()}},30000);
+  let lastDay=ymd(),lastHour=kstNow().h;
+  setInterval(()=>{
+    if(lastDay===ymd()&&lastHour===kstNow().h)return;
+    if(document.activeElement?.matches('input,textarea'))return;
+    lastDay=ymd();lastHour=kstNow().h;
+    S.forceNight=false;S.nightDay=null;render();
+  },30000);
+  addEventListener('online',()=>{if(token())syncAll(true)});
   if(token())syncAll(true);
   document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.task[role=button]')){e.preventDefault();e.target.click()}});
-addEventListener('pagehide',()=>{S.ltShow={};if(S.tab==='lotto')render()});addEventListener('pageshow',e=>{if(e.persisted){S.ltShow={};render()}});
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){S.ltShow={};if(S.tab==='lotto')render()}if(document.visibilityState==='visible'){S.forceNight=false;S.nightDay=null;render();if(token()&&(!S.synced||Date.now()-new Date(S.synced)>120000))syncAll(true)}});
+addEventListener('pagehide',()=>{relock();});addEventListener('pageshow',e=>{if(e.persisted){relock();render()}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){relock()}if(document.visibilityState==='visible'){if(!$('#steps')?.matches(':focus')){S.forceNight=false;S.nightDay=null}render();if(token()&&(pendingN()||!S.synced||Date.now()-new Date(S.synced)>120000))syncAll(true)}});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
