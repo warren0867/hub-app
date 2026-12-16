@@ -354,6 +354,9 @@ nav.tabs button svg{transition:background .15s}
 .bb-back{padding:0 8px;margin-left:-8px}
 .bb-menu .bb-row{min-height:58px}
 nav.tabs button.on{color:var(--mint-d)}
+.tdrow{display:flex;align-items:flex-start;gap:6px;border-top:1px solid var(--line)}.card h3+.tdrow{border-top:0}
+.tdrow .tdk{flex:none;width:52px;padding-top:12px;font-size:12px;font-weight:800;color:var(--ink2)}.tdrow .cal-it{border-top:0;flex:1;min-width:0}
+.h3r{display:flex;gap:14px}.tdlate{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:13px;font-weight:600;color:var(--ink2);min-height:40px}
 nav.tabs button.on svg{background:var(--mint-s)}
 
 .tabs button.on{font-weight:800}
@@ -723,21 +726,16 @@ function viewToday(){
   const rings=`<div class="card rings">
     <button class="rg" data-act="${dd.gym?'gym-undo':'gym'}">${ring(dd.gym?1:0,'var(--mint)',dd.gym?'✓':'💪')}<b>운동</b><span>${dd.gym?'했음 · 되돌리기':'눌러서 기록'}</span></button>
     <button class="rg" data-act="steps-open">${ring(stp!=null?stp/10000:0,'var(--blue)',stp!=null?(stp>=10000?'1만+':stp===0?'0':(stp/1000).toFixed(1)+'k'):'–')}<b>걸음</b><span>${stp!=null?stp.toLocaleString()+'보':'밤에 입력'}</span></button>
-    <button class="rg" data-act="study" data-deck="all">${ring(cardGoal?studied/cardGoal:0,'var(--violet)',String(studied))}<b>카드</b><span>${cardN?`${cardN}장 남음`:studied?'오늘 몫 끝':'오늘 0장'}</span></button>
+    <button class="rg" data-act="study" data-deck="all">${ring(cardGoal?studied/cardGoal:0,'var(--violet)',String(studied))}<b>카드</b><span>${cardN?`${cardN}장 남음`:studied?'오늘 몫 끝':'오늘 0장'}${streak()>1?` · 🔥${streak()}일`:''}</span></button>
   </div>${dd.drink!=null&&sl!=='night'?`<div class="doneline"><span>${dd.drink?'🍺 오늘 마심':'✓ 오늘 안 마심'}</span></div>`:''}`;
   const pn=pendingN();
   return `<header class="top"><div><h1 style="font-size:clamp(19px,6vw,24px)">${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</h1><div class="sub">${greet()} · ${syncLabel()}</div></div>${MB()}${RB()}<button class="icon-btn" data-act="settings" aria-label="설정">${GEAR}</button></header>
   ${S.syncErr&&pn?`<div class="alert"><span>⚠️</span><div><b>저장 안 된 기록 ${pn}건</b><div class="list"><div>${esc(S.syncErr)} · 연결되면 자동으로 다시 보내요</div></div></div></div>`:''}
   ${urg.length&&!['lunch','work'].includes(sl)?`<button class="alert" data-tab-go="tasks" data-seg="urgent" style="width:100%;text-align:left"><span>🚨</span><div><b>긴급 ${urg.length}건</b><div class="list">${urg.slice(0,2).map(t=>`<div>· ${esc(t.text)}</div>`).join('')}</div></div></button>`:''}
   ${main}
-  ${(()=>{const L=allItems().filter(x=>x.lv==='late');return L.length?`<button class="lateline" data-tab-go="tasks" data-seg="late"><span>🧹 기한 지난 일 ${L.length}건 — 끝났으면 눌러서 정리</span><b>›</b></button>`:''})()}
   ${ltNudge()}
   ${calTodayCard()}
   ${rings}
-  ${weekCard()}
-  ${wordCard()}
-  ${glanceCard()}
-  ${S.board?.headline?`<div class="card quiet"><h3>현황판 <span class="muted">${esc(S.board.updated||'')}</span></h3><div style="font-size:14px;word-break:keep-all">${esc(S.board.headline)}</div></div>`:''}
   ${!token()?`<div class="card"><h3>연결 안 됨</h3><div style="font-size:14px;margin-bottom:10px">할일·메모·건강 기록과 학습카드는 비공개 저장소에 있어요. GitHub 토큰을 한 번 넣어 주세요.</div><button class="btn" data-act="settings">연결하기</button></div>`:''}`;
 }
 function weekCard(){
@@ -800,7 +798,7 @@ function viewTasks(){
         <div class="tiles t3"><button class="tl" data-seg="todo"><div class="l">할일</div><div class="v">${all.filter(cnt('todo')).length}</div></button><button class="tl" data-seg="wait"><div class="l">답 대기</div><div class="v">${all.filter(cnt('wait')).length}</div></button><button class="tl" data-seg="decide"><div class="l">결정 필요</div><div class="v">${all.filter(cnt('decide')).length}</div></button></div></div>
         ${up.length?`<div class="card"><h3>다가오는 마감 <span class="muted">14일 안</span></h3>${up.map(taskRow).join('')}</div>`:''}`}
   }
-  return `<header class="top"><div><div class="sub">달력 · 할일 · 대화에서 생긴 일정</div><h1>일정</h1></div>${MB()}${RB()}</header>
+  return `<header class="top"><div><div class="sub">달력 · 할일 · 대화에서 생긴 일정</div><h1>일정</h1></div>${MB()}${RB()}</header>${S.board?.headline?`<div class="muted" style="margin:-4px 2px 12px;font-size:13px;word-break:keep-all">📋 ${esc(S.board.headline)}</div>`:''}
   <div class="seg">${segs.map(s=>{const n=s[0]==='cal'?'':s[2]?all.filter(s[2]).length:(S.board?.projects||[]).length;if((s[0]==='urgent'&&cur[0]!=='urgent')||(s[0]!=='cal'&&s[0]!=='focus'&&!n&&cur[0]!==s[0]))return'';return`<button class="${s[0]===cur[0]?'on':''}" data-seg="${s[0]}">${s[1]}<span class="n">${n}</span></button>`}).join('')}</div>
   ${body}<div class="muted" style="text-align:center;padding:4px 0 10px">${syncLabel()}</div>`;
 }
@@ -814,7 +812,7 @@ function viewCards(){
   let list=S.cards;if(S.dictDeck!=='all')list=list.filter(c=>inDeck(c,S.dictDeck));
   if(q)list=list.filter(c=>(c.term+' '+c.full+' '+c.say+' '+c.def).toLowerCase().includes(q));
   const shown=q?list.slice(0,60):[];
-  return `<header class="top"><div><div class="sub">마케팅·개발·쿠팡 파트너스 ${S.cards.length}장</div><h1>학습</h1></div>${MB()}${RB()}<button class="icon-btn" data-act="study-audio" aria-label="듣기">${SPK}</button></header>
+  return `<header class="top"><div><div class="sub">마케팅·개발·쿠팡 파트너스 ${S.cards.length}장</div><h1>학습</h1></div>${MB()}${RB()}<button class="icon-btn" data-act="study-audio" aria-label="듣기">${SPK}</button></header>${wordCard()}
   <div class="card prog3"><div class="pg"><div class="l">외운 카드</div><div class="n">${learned()}<small> / ${S.cards.length}</small></div><div class="pbar"><i style="width:${S.cards.length?Math.round(learned()/S.cards.length*100):0}%"></i></div></div>
   <div class="pg"><div class="l">오늘</div><div class="n">${S.log[today]?.n||0}<small>장</small></div><div class="muted">${due.length+fresh.length?`${due.length+fresh.length}장 남음`:'오늘 몫 끝'}</div></div>
   <div class="pg"><div class="l">연속</div><div class="n">${streak()}<small>일</small></div><div class="muted">${streak()?'🔥 이어가는 중':'오늘 시작'}</div></div></div>
@@ -894,7 +892,7 @@ function viewHealth(){
     return `<div class="tl"><div class="l">${l}</div><div class="v">${dec?n1(+v):(+v).toLocaleString()}<small>${unit}</small></div>${dv!=null&&goodDown!=null?`<div class="dlt ${Math.abs(dv)<0.05?'':(dv<0)===goodDown?'good':'bad'}">${Math.abs(dv)<0.05?'변화 없음':fmtDelta(dv,unit==='%'?'%p':unit)}</div>`:dv!=null?`<div class="dlt">${fmtDelta(dv,unit)}</div>`:'<div class="dlt">&nbsp;</div>'}</div>`};
   const extra=[L?.score!=null?tile('인바디 점수','score','점',false,0):'',L?.visceral!=null?tile('내장지방 레벨','visceral','',true,0):'',num(L?.whr)!=null?`<div class="tl"><div class="l">복부지방률</div><div class="v">${num(L.whr)}</div><div class="dlt">&nbsp;</div></div>`:'',L?.bmr!=null?tile('기초대사량','bmr','kcal',null,0):'',L?.bmi!=null?tile('BMI','bmi','',true):''].join('');
   const dd=S.daily[today]||{};
-  return `<header class="top"><div><div class="sub">인바디 ${R.length}회${S.inbody?.device?' · '+esc(S.inbody.device):''}</div><h1>건강</h1></div>${MB()}${RB()}</header>
+  return `<header class="top"><div><div class="sub">인바디 ${R.length}회${S.inbody?.device?' · '+esc(S.inbody.device):''}</div><h1>건강</h1></div>${MB()}${RB()}</header>${weekCard()}
   ${hero}
   ${L?`<div class="card"><h3>추이</h3>
     <div class="seg3">${Object.entries(HM).map(([k,[l]])=>`<button class="${k===hk?'on':''}" data-act="h-metric" data-k="${k}">${l}</button>`).join('')}</div>
@@ -1295,34 +1293,20 @@ async function flushEvents(){if(!S.evQ.length)return;
   catch(e){if(e.status!==409||tryN>=2)throw e}}}
 /* 오늘 탭: 오늘·다가오는 7일 일정 */
 function calTodayCard(){
-  const today=ymd();
-  const items=calItems(today,addDays(today,6));
-  const days=Object.keys(items).sort();
-  const upcoming=[];
-  for(const day of days){
-    for(const row of items[day]){
-      if(row.t!=='ev'&&S._shown?.has(row.id))continue;
-      upcoming.push({day,row});
-    }
-  }
-  const rows=upcoming.slice(0,4);
-  let body='',previous='';
+  const today=ymd(),items=calItems(today,addDays(today,6)),upcoming=[];
+  for(const day of Object.keys(items).sort())for(const row of items[day]){if(row.t!=='ev'&&S._shown?.has(row.id))continue;upcoming.push({day,row})}
+  const rows=upcoming.slice(0,5);let body='',prev='';
   for(const {day,row} of rows){
-    if(day!==previous){
-      const date=new Date(day+'T00:00');
-      const n=daysBetween(today,day);
-      const label=n===0?'오늘':n===1?'내일':(date.getMonth()+1)+'/'+date.getDate()+' '+WD[date.getDay()];
-      body+='<div class="cdl">'+label+'</div>';
-      previous=day;
-    }
+    const n=daysBetween(today,day),dt=new Date(day+'T00:00');
+    const lab=day===prev?'':n===0?'오늘':n===1?'내일':`${dt.getMonth()+1}/${dt.getDate()} ${WD[dt.getDay()]}`;prev=day;
     if(row.t==='due')S._shown?.add(row.id);
-    body+=calRow(row);
+    body+=`<div class="tdrow"><span class="tdk">${lab}</span>${calRow(row)}</div>`;
   }
-  const more=upcoming.length-rows.length;
-  return `<div class="card"><h3>일정 <span class="muted">오늘부터 7일</span><button data-tab-go="tasks" data-seg="cal">달력 ›</button></h3>
-    ${body||'<div class="muted">추가 일정이 없어요</div>'}
-    ${more?`<button class="link" data-tab-go="tasks" data-seg="cal">일정 ${more}건 더 보기 ›</button>`:''}
-    <button class="quick-add" data-act="ev-new" data-d="${today}">＋ 일정 추가</button></div>`;
+  const late=allItems().filter(x=>x.lv==='late').length,more=upcoming.length-rows.length;
+  return `<div class="card"><h3>일정 <span class="h3r"><button data-act="ev-new" data-d="${today}">＋ 추가</button><button data-tab-go="tasks" data-seg="cal">달력 ›</button></span></h3>
+    ${body||'<div class="muted" style="font-size:14px">7일 안 일정 없음</div>'}
+    ${more?`<button class="link" data-tab-go="tasks" data-seg="cal">${more}건 더 ›</button>`:''}
+    ${late?`<button class="tdlate" data-tab-go="tasks" data-seg="late">🧹 기한 지난 일 ${late}건 정리 ›</button>`:''}</div>`;
 }
 
 /* ============ 육아 (데이터: hub-data/baby.json — 아이 날짜·지원금 상태는 비공개 저장소에만) ============ */
