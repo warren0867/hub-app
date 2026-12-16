@@ -143,7 +143,7 @@ header.top .sub{color:var(--ink2);font-size:13px;font-weight:500}
 .form input{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px;font-size:16px;width:100%;min-width:0}
 /* nav */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);height:var(--nav)}
 nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;color:var(--ink3);position:relative}
 nav.tabs button.on{color:var(--ink)}
 nav.tabs svg{width:23px;height:23px}
@@ -302,6 +302,22 @@ nav.tabs button svg{transition:background .15s}
 
 @media (prefers-color-scheme:dark){.btn:not(.ghost){color:#04211F}}
 @media(max-width:350px){.bigs{grid-template-columns:1fr 1fr}.bc .v{font-size:21px}}
+.bb-kids{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bb-kids .card{padding:12px 14px;margin-bottom:12px;font-size:14px}
+.bb-u{padding:9px 0;border-top:1px solid var(--line);font-size:14px}.card h3+.bb-u{border-top:0;padding-top:0}
+.bb-menu{padding:4px 16px}.bb-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line)}.bb-row:first-child{border-top:0}
+.bb-row .ic{font-size:22px;width:28px;text-align:center}.bb-row .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.bb-row b{font-size:15px}
+.bb-back{font-size:13px;font-weight:700;color:var(--mint-d);padding:0 0 2px}
+.bb-sec{font-size:13px;font-weight:800;color:var(--ink2);margin:16px 2px 8px}
+.bb-tip{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.55}.bb-tip:first-child,summary+.bb-tip{border-top:0}.bb-tip>span{flex:0 0 66px;font-size:12.5px;font-weight:800;color:var(--ink2)}
+.bb-stage summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}.bb-stage summary::-webkit-details-marker{display:none}.bb-stage[open] summary{margin-bottom:6px}
+.bb-tbl{padding:0;overflow-x:auto}.bb-tbl table{border-collapse:collapse;width:100%;font-size:12.5px}.bb-tbl th,.bb-tbl td{padding:8px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:top}.bb-tbl th{color:var(--ink3);border-top:0;white-space:nowrap}.bb-tbl td .chip{margin-top:3px}
+.bb-src{margin:4px 4px 14px;line-height:1.6}.bb-src a{color:var(--mint-d)}
+.bb-re{padding:10px 14px;margin-bottom:6px;font-size:14px}.bb-re.past{opacity:.45}
+.bb-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.bb-sum .card{padding:10px 4px;text-align:center;display:flex;flex-direction:column;font-size:11.5px;color:var(--ink2);font-weight:600}.bb-sum b{font-size:20px;color:var(--ink)}
+.bb-g .bb-amt{font-size:13px;color:var(--mint-d);font-weight:700;margin-top:2px}.bb-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.bb-stb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}.bb-stb button{padding:7px 0;border-radius:10px;background:var(--soft);font-size:12px;font-weight:700;color:var(--ink2)}.bb-stb button.on{background:var(--ink);color:var(--bg)}
+.bb-g.st-na{opacity:.55}.bb-g details summary{font-size:12.5px;color:var(--ink3);cursor:pointer;margin-top:6px}.bb-dl p{margin:6px 0;font-size:13px;line-height:1.55}
+.bb-fold>summary{font-size:13px;font-weight:800;color:var(--ink2);margin:16px 2px 8px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -313,6 +329,7 @@ nav.tabs button svg{transition:background .15s}
   <button data-tab="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="15" rx="2.5"/><path d="M7 3h11.5A2.5 2.5 0 0 1 21 5.5V17"/></svg>카드<span class="badge" id="bdg-cards" hidden></span></button>
   <button data-tab="health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>건강</button>
   <button data-tab="lotto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>로또<span class="badge" id="bdg-lotto" hidden></span></button>
+  <button data-tab="baby"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M9 12h.01M15 12h.01M9.5 16a3.5 3.5 0 0 0 5 0M12 5c0-2 2-2.5 2-2.5"/></svg>육아<span class="badge" id="bdg-baby" hidden></span></button>
 </div></nav>
 
 
@@ -353,20 +370,21 @@ async function listDir(path){const r=await gh(path);return Array.isArray(r)?r:[]
 
 /* ============ 상태 ============ */
 const S={
-  tab:ls.get('hub-tab','today'),
+  tab:ls.get('hub-tab','today'), baby:ls.get('hub-baby',null), bbQ:ls.get('hub-bb-q',{}), bbSub:'',
   board:ls.get('hub-board',null), lotto:ls.get('hub-lotto',null), ltMk:ls.get('hub-lotto-mk',{}), ltOpen:ls.get('hub-lotto-open',{}), ltSeen:ls.get('hub-lotto-seen',{}), ltShow:{}, tasks:ls.get('hub-tasks',null), inbody:ls.get('hub-inbody',null),
   inbox:ls.get('hub-inbox',[]), daily:ls.get('hub-daily',{}), synced:ls.get('hub-synced',''), syncErr:'',
   cards:[], srs:ls.get('hub-srs',{}), log:ls.get('hub-studylog',{}), taskSeg:'focus', dictQ:'', dictDeck:'all',
   memoQ:ls.get('hub-memo-q',[]), dailyDirty:ls.get('hub-daily-dirty',{}), ibQ:ls.get('hub-ib-q',[]), doneQ:ls.get('hub-done-q',[]), seq:ls.get('hub-seq',0),
 };
-const save=k=>ls.set({ltOpen:'hub-lotto-open',lotto:'hub-lotto',ltMk:'hub-lotto-mk',ltSeen:'hub-lotto-seen',board:'hub-board',tasks:'hub-tasks',inbody:'hub-inbody',inbox:'hub-inbox',daily:'hub-daily',srs:'hub-srs',log:'hub-studylog',memoQ:'hub-memo-q',dailyDirty:'hub-daily-dirty',ibQ:'hub-ib-q',doneQ:'hub-done-q',seq:'hub-seq'}[k],S[k]);
+const save=k=>ls.set({ltOpen:'hub-lotto-open',lotto:'hub-lotto',ltMk:'hub-lotto-mk',ltSeen:'hub-lotto-seen',board:'hub-board',tasks:'hub-tasks',inbody:'hub-inbody',inbox:'hub-inbox',daily:'hub-daily',srs:'hub-srs',log:'hub-studylog',memoQ:'hub-memo-q',dailyDirty:'hub-daily-dirty',ibQ:'hub-ib-q',doneQ:'hub-done-q',seq:'hub-seq',baby:'hub-baby',bbQ:'hub-bb-q'}[k],S[k]);
 
 async function syncAll(quiet){
   if(!token()){S.syncErr='토큰 없음';render();return}
   let flushErr=null;
   try{await flushAll()}catch(e){flushErr=e}
   try{
-    const [b,t,i,inbox,lt]=await Promise.all([getJson('board.json'),getJson('tasks.json'),getJson('health/inbody.json'),listDir('inbox'),getJson('lotto.json')]);
+    const [b,t,i,inbox,lt,bb]=await Promise.all([getJson('board.json'),getJson('tasks.json'),getJson('health/inbody.json'),listDir('inbox'),getJson('lotto.json'),getJson('baby.json')]);
+    if(bb.data){const pg={...(bb.data.pg||{})};for(const[k,v]of Object.entries(S.bbQ)){if(v)pg[k]=v;else delete pg[k]}S.baby={...bb.data,pg};save('baby')}
     if(!t.data&&!b.data){const e=new Error('저장소 접근 불가');e.status=404;throw e}
     if(lt.data){S.lotto=lt.data;save('lotto')}
     if(b.data){S.board=b.data;save('board')}
@@ -385,12 +403,12 @@ async function syncAll(quiet){
   render();
 }
 function errLabel(e){return e.status===401?'토큰 확인 필요':e.status===403?'권한 부족·호출 제한':e.status===404?'저장소 접근 불가':e.status?'전송 실패 '+e.status:'오프라인'}
-function pendingN(){return S.memoQ.length+S.ibQ.length+S.doneQ.length+Object.keys(S.dailyDirty).length}
+function pendingN(){return S.memoQ.length+S.ibQ.length+S.doneQ.length+Object.keys(S.dailyDirty).length+Object.keys(S.bbQ).length}
 /* 전송: 한 번에 하나만 돌고, 성공한 항목만 대기열에서 뺀다. 한 건 실패해도 나머지는 계속. */
 let flushing=null,flushAgain=false;
 function flushAll(){if(flushing){flushAgain=true;return flushing}
   flushing=(async()=>{let err=null;do{flushAgain=false;
-    for(const f of [flushMemos,flushDaily,flushInbody,flushDone]){try{await f()}catch(e){err=err||e}}
+    for(const f of [flushMemos,flushDaily,flushInbody,flushDone,flushBaby]){try{await f()}catch(e){err=err||e}}
   }while(flushAgain);if(err)throw err})().finally(()=>{flushing=null});return flushing}
 async function flushMemos(){
   for(const m of [...S.memoQ]){
@@ -1012,8 +1030,128 @@ function gmAct(act,a){
 }
 
 /* ============ 렌더·이벤트 ============ */
+/* ============ 육아 (데이터: hub-data/baby.json — 아이 날짜·지원금 상태는 비공개 저장소에만) ============ */
+const BD=864e5;
+const bbValid=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')&&!isNaN(new Date(v+'T00:00'));
+function bbKids(){return (S.baby?.kids||[]).map(k=>{const b=bbValid(k.born)?k.born:bbValid(k.due)?k.due:null;return b?{n:k.n,b,est:!bbValid(k.born)}:null}).filter(Boolean)}
+function bbAdd(s,m,dd){const d=new Date(s+'T00:00');const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));if(dd)d.setDate(d.getDate()+dd);return d}
+const bbD=d=>`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
+function bbAge(s){const b=new Date(s+'T00:00'),n=new Date();let m=(n.getFullYear()-b.getFullYear())*12+n.getMonth()-b.getMonth();if(n.getDate()<b.getDate())m--;return m}
+const bbAgeT=m=>m<0?'태어나기 전':m<24?`${m}개월`:`만 ${Math.floor(m/12)}세 (${m}개월)`;
+function bbTag(a,z){const n=Date.now();if(z<n)return '<span class="chip">지남</span>';if(a<=n)return '<span class="chip mint">지금</span>';const dd=Math.ceil((a-n)/BD);return dd<=90?`<span class="chip amber">${dd}일 뒤</span>`:'<span class="chip">예정</span>'}
+const BB_CHK=[['건강검진 1차',0,0,14,35],['건강검진 2차',4,6],['건강검진 3차',9,12],['건강검진 4차',18,24],['건강검진 5차',30,36],['건강검진 6차',42,48],['건강검진 7차',54,60],['건강검진 8차',66,71],['구강검진 1차',18,29],['구강검진 2차',30,41],['구강검진 3차',42,53],['구강검진 4차',54,65]];
+const bbChkWin=(b,c)=>c[3]!=null?[bbAdd(b,0,c[3]),bbAdd(b,0,c[4])]:[bbAdd(b,c[1]),bbAdd(b,c[2]+1,-1)];
+const BB_VAX=[
+ ['결핵(BCG)','1회',0,0,'4주 이내'],['B형간염','1차',0,0,'출생 시'],['B형간염','2차',1,1,''],['B형간염','3차',6,6,''],
+ ['DTaP','1~3차',2,6,'2·4·6개월'],['DTaP','4차',15,18,''],['DTaP','5차',48,72,'4~6세'],['Tdap/Td','6차',132,144,'11~12세'],
+ ['폴리오','1~2차',2,4,'2·4개월'],['폴리오','3차',6,18,''],['폴리오','4차',48,72,'4~6세'],
+ ['Hib','1~3차',2,6,'2·4·6개월'],['Hib','4차',12,15,''],['폐렴구균','1~3차',2,6,'2·4·6개월'],['폐렴구균','4차',12,15,''],
+ ['로타바이러스','2~3회',2,6,'백신 종류에 따라 2회(2·4개월) 또는 3회(2·4·6개월)'],
+ ['MMR','1차',12,15,''],['MMR','2차',48,72,'4~6세'],['수두','1회',12,15,''],['A형간염','1~2차',12,23,'6개월 간격 2회'],
+ ['일본뇌염(불활성화)','1~2차',12,23,'1달 간격'],['일본뇌염(불활성화)','3차',24,35,''],['일본뇌염(불활성화)','4차',72,72,'6세'],['일본뇌염(불활성화)','5차',144,144,'12세'],
+ ['일본뇌염(생백신)','1~2차',12,35,'불활성화 대신 고르면 2회로 끝'],['HPV','1~2차',132,144,'11~12세 · 2026년부터 남아도 무료'],
+ ['인플루엔자','매년',6,168,'6개월~14세 무료 · 처음 맞는 9세 미만은 첫해 2회']];
+const BB_STAGE=[
+ [0,1,'신생아 (0~1개월)',[['🏥 병원','B형간염 1차(출생)·BCG(4주 안) · 건강검진 1차(생후 14~35일) · 선천성 대사이상·난청 검사'],['😴 잠','바로 눕혀 재우기 · 단단한 매트에 아기 혼자, 베개·이불·인형 없이 · 같은 방, 다른 잠자리'],['🍼 먹기','원할 때 먹이기 · 체중은 검진 때 확인'],['🚗 안전','카시트 6세 미만 의무 · 신생아는 뒤보기'],['📝 행정','출생신고 1개월 안 · 수당 한꺼번에 신청']]],
+ [2,5,'2~5개월',[['💉 접종','2·4개월: DTaP·폴리오·Hib·폐렴구균·로타'],['🏥 검진','건강검진 2차(4~6개월)'],['🧸 놀이','깨어 있을 때 엎드려 놀기(터미타임) · 말 걸고 눈 맞추기'],['🍼 먹기','WHO: 6개월까지 모유(또는 분유)만 · 이유식 시기는 소아과와 상의']]],
+ [6,11,'6~11개월',[['💉 접종','6개월: B형간염 3차·DTaP·Hib·폐렴구균 3차 · 폴리오 3차 · 첫 독감(첫해 2회)'],['🏥 검진','건강검진 3차(9~12개월)'],['🥣 먹기','6개월 전후 이유식 시작 · 철분 많은 고기·달걀 · 꿀은 돌 전 금지'],['⚠️ 안전','기어 다니기 → 콘센트·계단·작은 물건 정리']]],
+ [12,23,'12~23개월',[['💉 접종','12~15개월: MMR 1차·수두·Hib 4차·폐렴구균 4차 · A형간염 2회·일본뇌염 시작 · DTaP 4차(15~18개월)'],['🏥 검진','건강검진 4차(18~24개월) · 구강검진 1차(18~29개월) · 발달선별검사 같이'],['📺 화면','WHO: 2세 미만 영상 시청 권하지 않음'],['🗣 발달','걱정되면 서울아이발달지원센터(15~36개월) 무료 검사'],['💰 수당','부모급여 1세 월 50만 → 두 돌에 끝 · 기관 안 다니면 양육수당 월 10만']]],
+ [24,35,'만 2세 (24~35개월)',[['💉 접종','일본뇌염 3차(불활성화) 또는 2차(생백신)'],['🏥 검진','건강검진 5차(30~36개월) · 구강검진 2차'],['📺 화면','WHO: 2~4세 하루 1시간 이하'],['🗣 언어','엄마 나라 말 꾸준히 → 가족센터 이중언어·언어발달 지원 무료'],['🏫 기관','유치원 가려면 만3세반 전년 11월 처음학교로']]],
+ [36,71,'만 3~5세',[['🏫 기관','누리과정 지원 · 무상교육 확대 중(2026 4~5세 → 2027 3세 추진)'],['🏥 검진','건강검진 6~8차 · 구강검진 3~4차 · 불소 도포 무료'],['💉 접종','4~6세 추가 4종: DTaP 5차·폴리오 4차·MMR 2차·일본뇌염 → 입학 때 확인'],['📝 입학','입학 전년 12월 취학통지서 → 예비소집']]],
+ [72,143,'초등학생 (만 6~11세)',[['🏫 학교','서울 입학준비금 20만 · 늘봄 1~2학년 무료 · 3학년 방과후 이용권 · 무상급식'],['🦷 치아','서울 아동치과주치의 · 학교 건강검진'],['💉 접종','6세 일본뇌염 4차 · 11~12세 Tdap · HPV(12세, 남녀) · 매년 독감'],['💰 수당','아동수당 13세 생일 전까지(확대 일정) → 끝나면 자녀세액공제']]],
+ [144,227,'중·고등학생 (만 12~18세)',[['🏫 학교','서울 중·고 입학준비금 각 30만 · 고교 무상교육(국비 2027년 말 일몰 예정)'],['💉 접종','12세 일본뇌염 5차 · 독감 14세까지 무료'],['🪪 신분','만 17세 주민등록증'],['🌏 국적','복수국적 아들은 만 18세 되는 해 3월 31일까지 국적 정리']]],
+ [228,999,'성인 (만 19세~)',[['🎓 대학','국가장학금(소득 구간별)'],['🪖 병역','아들은 19세 되는 해 병역판정검사'],['🌏 국적','복수국적이면 만 22세 전 국적 선택'],['💰 증여','성년 자녀 증여 공제 10년 5천만']]]];
+function bbHdr(){const k=bbKids();if(!k.length)return '<div class="card muted">아이 날짜를 아직 못 받았어요. ⚙️ → 지금 동기화</div>';return '<div class="bb-kids">'+k.map(x=>`<div class="card"><b>${x.n}</b> ${bbD(new Date(x.b+'T00:00'))}${x.est?' 예정':''}<div class="muted">${bbAgeT(bbAge(x.b))}</div></div>`).join('')+'</div>'}
+/* 지원금 신청 기간: 숫자=임신 주차, pN=둘째 출생(예정) N일 뒤, 날짜 문자열 */
+function bbPD(x){if(x==null)return null;const k2=(S.baby?.kids||[])[1]||{};const b=bbValid(k2.born)?k2.born:k2.due;
+ if(typeof x==='number'){if(!bbValid(k2.due))return null;return new Date(new Date(k2.due+'T00:00').getTime()-(40-x)*7*BD)}
+ if(x[0]==='p'){if(!b)return null;return new Date(new Date(b+'T00:00').getTime()+(+x.slice(1))*BD)}return new Date(x+'T00:00')}
+function bbWin(g){const w=(S.baby?.gwin||{})[g.id];if(!w||g.f==='n'||g.id==='g15')return null;const t0=new Date();t0.setHours(0,0,0,0);
+ const s=bbPD(w[0]),e=bbPD(w[1]);if(!s&&!e)return null;const st=e&&e<t0?'late':s&&s>t0?'soon':'now';
+ const md=d=>`${d.getFullYear()!==t0.getFullYear()?String(d.getFullYear()).slice(2)+'년 ':''}${d.getMonth()+1}/${d.getDate()}`;
+ const lab=st==='soon'?`${md(s)}부터${e?' ~ '+md(e):''} · ${Math.round((s-t0)/BD)}일 후`:st==='late'?`${md(e)} 마감 지남`:e?`~${md(e)} 마감 · D-${Math.round((e-t0)/BD)}`:'지금 신청 가능';
+ return{s,e,st,lab}}
+function bbUpcoming(){const out=[],n=Date.now(),lim=n+120*BD;
+ for(const k of bbKids()){for(const c of BB_CHK){const[a,z]=bbChkWin(k.b,c);if(z>=n&&a<=lim)out.push({a,z,t:`${k.n} 영유아 ${c[0]}`,s:'무료 · 기간 지나면 소멸'})}
+  for(const v of BB_VAX){if(v[0]==='인플루엔자')continue;const a=bbAdd(k.b,v[2]),z=bbAdd(k.b,v[3]+1,-1);if(z>=n&&a<=lim)out.push({a,z,t:`${k.n} ${v[0]} ${v[1]}`,s:(v[4]?v[4]+' · ':'')+'맞았으면 넘기기'})}}
+ return out.sort((x,y)=>x.a-y.a)}
+const BB_ST=[['todo','신청할 것'],['app','신청함'],['get','받는 중'],['na','해당 없음']];
+function bbGovCard(g){const st=(S.baby?.pg||{})[g.id]||'',wn=bbWin(g),B=S.baby;
+ return `<div class="card bb-g ${st?'st-'+st:''}"><div class="row" style="align-items:flex-start"><div style="min-width:0"><b>${g.ic} ${g.n}</b><div class="bb-amt">${g.a}</div>
+ <div class="bb-chips">${wn?`<span class="chip ${wn.st==='late'?'red':wn.st==='now'?'mint':'blue'}">📅 ${wn.lab}</span>`:''}<span class="chip">${(B.fit||{})[g.f]||''}</span></div></div></div>
+ <div class="bb-stb">${BB_ST.map(([k,v])=>`<button data-act="bb-pg" data-id="${g.id}" data-st="${k}" class="${st===k?'on':''}">${v}</button>`).join('')}</div>
+ <details><summary>조건 · 언제 · 어디서</summary><div class="bb-dl"><p><b>조건</b> ${g.w}</p><p><b>언제</b> ${g.t}</p><p><b>어디서</b> ${g.h}${g.tel?' · '+g.tel:''}</p><p class="muted">${g.u?`<a href="${esc(g.u)}" target="_blank" rel="noopener">${g.src} ↗</a>`:g.src||''}</p></div></details></div>`}
+function bbGovH(){const B=S.baby,pg=B.pg||{};const W=(B.gov||[]).map(g=>({g,w:bbWin(g)})),fin=x=>['app','get','na'].includes(pg[x.g.id]);
+ const cnt=k=>(B.gov||[]).filter(g=>k?pg[g.id]===k:!pg[g.id]).length;
+ let h=`<div class="bb-sum">${[['','확인 안 함'],['todo','신청할 것'],['app','신청함'],['get','받는 중']].map(([k,v])=>`<div class="card"><b>${cnt(k)}</b><span>${v}</span></div>`).join('')}</div>`;
+ const grp=[['⚠️ 마감 지남 — 확인 필요',W.filter(x=>x.w&&x.w.st==='late'&&!fin(x))],['🔥 지금 신청 가능 — 마감 빠른 순',W.filter(x=>x.w&&x.w.st==='now').sort((a,b)=>(a.w.e?+a.w.e:9e15)-(b.w.e?+b.w.e:9e15))],
+  ['📆 나중에 열림',W.filter(x=>x.w&&x.w.st==='soon').sort((a,b)=>a.w.s-b.w.s)],['📌 정해진 때 없음',W.filter(x=>!x.w&&x.g.f!=='n'&&x.g.id!=='g15')],
+  ['⏳ 시행 전·대상 아님',W.filter(x=>!x.w&&(x.g.f==='n'||x.g.id==='g15'))],['✔️ 마감 지남 (처리함)',W.filter(x=>x.w&&x.w.st==='late'&&fin(x))]];
+ grp.forEach(([t,a],k)=>{if(!a.length)return;h+=k>=3?`<details class="bb-fold"><summary>${t} ${a.length}</summary>${a.map(x=>bbGovCard(x.g)).join('')}</details>`:`<div class="bb-sec">${t} ${a.length}</div>${a.map(x=>bbGovCard(x.g)).join('')}`});
+ return h+`<div class="muted bb-src">점검 ${esc(B.checked||'')} · 신청 전 공고문 최종 확인 · 버튼 다시 누르면 해제</div>`}
+function bbAgeH(){let h=bbHdr();const ks=bbKids();
+ for(const s of BB_STAGE){const who=ks.filter(k=>{const m=bbAge(k.b);return m>=s[0]&&m<=s[1]}).map(k=>k.n);
+  h+=`<details class="card bb-stage"${who.length?' open':''}><summary><b>${s[2]}</b>${who.length?`<span class="chip mint">지금 ${who.join('·')}</span>`:''}</summary>${s[3].map(x=>`<div class="bb-tip"><span>${x[0]}</span><div>${x[1]}</div></div>`).join('')}</details>`}
+ return h+'<div class="muted bb-src">근거: 질병관리청 표준예방접종일정표(2026) · 건강보험 영유아검진 · WHO 보충식·신체활동·수면·화면 지침 · 미국소아과학회 안전수면 · 도로교통법. 소아과 판단이 우선.</div>'}
+function bbTbl(head,rows){return `<div class="card bb-tbl"><table><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table></div>`}
+function bbVaxH(){const ks=bbKids();return bbHdr()+'<div class="muted bb-src">질병관리청 표준일정(2026) · 실제 접종 기록은 <a href="https://nip.kdca.go.kr" target="_blank" rel="noopener">예방접종도우미</a></div>'+bbTbl(['백신','차수','권장',...ks.map(k=>k.n)],BB_VAX.map(v=>{const per=v[0]==='인플루엔자'?'6개월~ 매년':v[2]===v[3]?(v[2]<24?v[2]+'개월':v[2]/12+'세'):(v[3]<36?`${v[2]}~${v[3]}개월`:`${Math.floor(v[2]/12)}~${Math.floor(v[3]/12)}세`);
+ return `<tr><td>${v[0]}${v[4]?`<div class="muted">${v[4]}</div>`:''}</td><td>${v[1]}</td><td>${per}</td>${ks.map(k=>{if(v[0]==='인플루엔자')return'<td>매년 가을</td>';const a=bbAdd(k.b,v[2]),z=bbAdd(k.b,v[3]+1,-1);return `<td>${v[2]===v[3]?bbD(a):bbD(a)+'~'+bbD(z)} ${bbTag(a,z)}</td>`}).join('')}</tr>`}))}
+function bbChkH(){const ks=bbKids();return bbHdr()+'<div class="muted bb-src">건강보험 영유아 건강검진 8회·구강검진 4회 · 기간 지나면 무료 끝 · 정확한 기간은 건강보험 앱</div>'+bbTbl(['검진','월령',...ks.map(k=>k.n)],BB_CHK.map(c=>`<tr><td>${c[0]}</td><td>${c[3]!=null?'14~35일':c[1]+'~'+c[2]+'개월'}</td>${ks.map(k=>{const[a,z]=bbChkWin(k.b,c);return `<td>${bbD(a)}~${bbD(z)} ${bbTag(a,z)}</td>`}).join('')}</tr>`))}
+function bbRoadH(){const ks=bbKids();if(!ks.length)return bbHdr();const ev=[];
+ for(const k of ks){const y=+k.b.slice(0,4);const P=(d,t)=>ev.push({d,t:`${k.n} ${t}`});
+  P(new Date(y+2,10,1),"유치원 '처음학교로' 지원(만3세반, 11월경)");P(new Date(y+3,2,1),'만3세반 시작 가능');P(new Date(y+6,11,1),'취학통지서(12월)');
+  P(new Date(y+7,2,1),'초등 입학 · 서울 입학준비금 20만');P(new Date(y+9,2,1),'초3 방과후 이용권');P(bbAdd(k.b,156),'13세 — 아동수당 끝(확대 일정 기준) → 자녀세액공제');
+  P(new Date(y+13,2,1),'중학교 입학 · 입학준비금 30만');P(new Date(y+16,2,1),'고등학교 입학 · 입학준비금 30만');P(bbAdd(k.b,204),'만 17세 주민등록증');
+  P(new Date(y+18,2,31),'(복수국적 아들) 국적이탈 신고 마지막 날');P(new Date(y+18,10,15),'수능(11월)');P(bbAdd(k.b,228),'성인 · (아들) 19세 되는 해 병역판정검사');P(bbAdd(k.b,264,-1),'(복수국적) 국적 선택 마감 — 만 22세 전')}
+ ev.push({d:new Date(2027,11,31),t:'다자녀 자동차 취득세 감면 마감(연장 안 되면)'});ev.push({d:new Date(2030,0,1),t:'아동수당 13세 미만 확대 완료(법 부칙 일정)'});
+ ev.sort((a,b)=>a.d-b.d);let h=bbHdr(),yy=0;
+ for(const e of ev){const y=e.d.getFullYear();if(y!==yy){h+=`<div class="bb-sec">${y}${ks.map(k=>` · ${k.n} 만 ${y-+k.b.slice(0,4)}세`).join('')}</div>`;yy=y}
+  h+=`<div class="card bb-re ${e.d<Date.now()?'past':''}"><span class="muted">${e.d.getMonth()+1}월</span> ${e.t}</div>`}
+ return h+'<div class="muted bb-src">학년은 태어난 해 기준 · 정책은 바뀔 수 있어 매달 점검</div>'}
+function bbMoneyH(){return bbHdr()+'<div class="bb-sec">받는 돈 — 아이 한 명 기준 (지금 제도 유지 가정)</div>'+bbTbl(['항목','2026년까지 출생','2027년부터 출생'],[
+ '<tr><td>출생 직후</td><td>첫만남이용권 200만(첫째)·300만(둘째~)</td><td>아이맞이지원금 첫째 1,000만·둘째 1,200만 (법 통과 전)</td></tr>',
+ '<tr><td>0~1세</td><td>부모급여 0세 월 100만·1세 월 50만</td><td>아이맞이지원금에 포함</td></tr>',
+ '<tr><td>0~12세</td><td>아동수당 월 10만 (13세 미만까지 확대 중)</td><td>아동기본수당 월 20만 (법 통과 전)</td></tr>',
+ '<tr><td>2~6세</td><td colspan=2>기관 안 다니면 양육수당 월 10만 / 다니면 보육료·유아학비</td></tr>',
+ '<tr><td>학교</td><td colspan=2>서울 입학준비금 초 20만·중 30만·고 30만 · 무상급식 · 늘봄(초1~2)</td></tr>'])+
+ `<div class="bb-sec">준비 방법 (일반 원칙 · 투자 상품 추천 아님)</div><div class="card">
+ <div class="bb-tip"><span>🏦 통장</span><div>수당을 모으려면 아이 명의로. 부모가 넣는 돈은 증여라 아래 한도 기억</div></div>
+ <div class="bb-tip"><span>🧾 증여</span><div>미성년 10년 합산 2천만, 성년 5천만 공제. 0세·10세·20세에 나눠 최대 9천만. 공제 안이라도 홈택스 증여 신고해 두면 나중에 자금 출처 증명이 쉬움</div></div>
+ <div class="bb-tip"><span>🏠 청약</span><div>미성년 기간 납입 인정 범위 있음 — 가입 전 최신 기준 확인</div></div>
+ <div class="bb-tip"><span>📚 교육비</span><div>2025 사교육비 조사: 전국 1인당 월 45.8만, 서울 참여 학생 월 80.3만(교육부·국가데이터처 2026.3)</div></div>
+ <div class="bb-tip"><span>🧮 세금</span><div>출산 다음 해 연말정산: 산후조리원 의료비 인정 200만 한도 · 아동수당 끝나는 나이부터 자녀세액공제</div></div></div>`}
+function bbMultiH(){return `<div class="card">
+ <div class="bb-tip"><span>🗣 언어</span><div>엄마는 엄마 나라 말로 꾸준히. 가족센터 이중언어 교육(18세 이하)·언어발달 지원(12세 이하) 무료 · 다누리 1577-1366</div></div>
+ <div class="bb-tip"><span>🪪 체류</span><div>엄마 체류기간 만료일 미리 확인 · 결혼이민(F-6) 2년 이상이면 영주(F-5) 신청 자격 · 귀화는 별도 심사 · 1345</div></div>
+ <div class="bb-tip"><span>🌏 국적</span><div>한국 국적은 출생으로 자동. 엄마 나라에도 출생 등록하면 복수국적 → <b>아들은 만 18세 되는 해 3월 31일까지</b> 정리 안 하면 병역 뒤에만 이탈 가능 · 누구든 <b>만 22세 전</b> 국적 선택(외국국적 불행사 서약 가능). 엄마 나라 등록 여부는 출생 후 결정</div></div>
+ <div class="bb-tip"><span>🏥 통역</span><div>이주여성 건강관리 지원(의료통역·출산교실) · 가족센터 방문교육</div></div>
+ <div class="bb-tip"><span>📄 서류</span><div>엄마 명의 신청엔 외국인등록사실증명 + 가족 주민등록등본(외국인 배우자 표시)이 자주 필요</div></div></div>
+ <div class="muted bb-src">근거: 국적법, 외교부 국적이탈 안내, 가족센터 사업, 서울시 다문화가족 지원</div>`}
+function bbUpdH(){const B=S.baby;return `<div class="card"><div class="bb-tip"><span>🔄 방식</span><div>매달 1일 09:10 자동 점검(진행 중인 법·예산, 서울시 새 공고) → 바뀐 게 있으면 할일에 "육아사전 반영해"로 올라옴 → Claude가 확인 후 반영</div></div>
+ <div class="bb-tip"><span>📌 확인 중</span><div>아이맞이지원금·아동기본수당 본회의 · 기존 아동수당 13세 확대 · 2027 3세 무상교육 금액 · 자동차 취득세 감면 연장</div></div></div>
+ <div class="bb-sec">새 소식 · 마지막 점검 ${esc(B.checked||'')}</div><div class="card">${(B.log||[]).map(l=>`<div class="bb-tip"><span>${esc(l.d)}</span><div>${l.t}</div></div>`).join('')}</div>`}
+const BB_SUB={gov:['🏛 지원금 체크',bbGovH],age:['🧒 나이별 가이드',bbAgeH],vax:['💉 예방접종',bbVaxH],chk:['🩺 영유아 검진',bbChkH],road:['🗺 성인까지 로드맵',bbRoadH],money:['💰 돈 준비',bbMoneyH],multi:['🌏 다문화·국적',bbMultiH],upd:['🔄 점검 기록',bbUpdH]};
+function viewBaby(){const B=S.baby;const sub=BB_SUB[S.bbSub];
+ if(!B)return `<header class="top"><div><h1>육아</h1></div>${RB()}<button class="icon-btn" data-act="settings" aria-label="설정">${GEAR}</button></header><div class="card"><div class="empty">${token()?'육아 기록을 아직 못 받았어요. ⚙️ → 지금 동기화':'⚙️에서 토큰을 연결하면 보여요'}</div></div>`;
+ if(sub)return `<header class="top"><div><button class="bb-back" data-act="bb-go" data-p="">‹ 육아</button><h1>${sub[0]}</h1></div>${MB()}${RB()}</header>${sub[1]()}`;
+ const up=bbUpcoming(),pg=B.pg||{};
+ const gnow=(B.gov||[]).map(g=>({g,w:bbWin(g)})).filter(x=>x.w&&x.w.st==='now'&&!['app','get','na'].includes(pg[x.g.id])).sort((a,b)=>(a.w.e?+a.w.e:9e15)-(b.w.e?+b.w.e:9e15));
+ const r=(ic,t,d,p)=>`<button class="bb-row" data-act="bb-go" data-p="${p}"><span class="ic">${ic}</span><span class="tx"><b>${t}</b><span class="muted">${d}</span></span><span class="muted">›</span></button>`;
+ return `<header class="top"><div><div class="sub">임신부터 성인까지 · 점검 ${esc(B.checked||'')}</div><h1>육아</h1></div>${MB()}${RB()}</header>${bbHdr()}
+ <div class="card"><h3>다가오는 아이 일정 <span class="muted">120일 안</span></h3>${up.length?up.slice(0,8).map(u=>`<div class="row bb-u"><div style="min-width:0"><b>${u.t}</b><div class="muted">${bbD(u.a)} ~ ${bbD(u.z)} · ${u.s}</div></div>${bbTag(u.a,u.z)}</div>`).join(''):'<div class="muted">120일 안 검진·접종 없음</div>'}</div>
+ <div class="card"><h3>지금 신청할 지원금 <button data-act="bb-go" data-p="gov">전체 ${(B.gov||[]).length}개 ›</button></h3>${gnow.length?gnow.slice(0,5).map(x=>`<div class="row bb-u"><div style="min-width:0"><b>${x.g.ic} ${x.g.n}</b><div class="muted">${x.g.a}</div></div><span class="chip ${pg[x.g.id]==='todo'?'amber':'mint'}">${x.w.e?'D-'+Math.round((x.w.e-Date.now())/BD):'마감 없음'}</span></div>`).join(''):'<div class="muted">지금 열린 것 중 남은 신청 없음</div>'}</div>
+ <div class="card bb-menu">${r('🏛','지원금 체크','나라·서울 지원금 — 신청 시기별, 상태 표시','gov')}${r('🧒','나이별 가이드','먹기·잠·안전·발달·병원 — 지금 나이 먼저','age')}${r('💉','예방접종','질병청 2026 표준일정 · 아이별 날짜','vax')}${r('🩺','영유아 검진','건강 8회·구강 4회 · 아이별 기간','chk')}${r('🗺','성인까지 로드맵','입학·수당 끝·국적·병역 연도별','road')}${r('💰','돈 준비','받는 돈 · 증여 공제 · 교육비','money')}${r('🌏','다문화·국적','언어·체류·복수국적 기한','multi')}${r('🔄','점검 기록','바뀐 것 · 매달 자동 점검','upd')}</div>`}
+/* 지원금 상태 저장: 화면 먼저 바꾸고 대기열로 hub-data/baby.json 에 반영 */
+function bbSetPg(id,st){S.baby.pg=S.baby.pg||{};const cur=S.baby.pg[id]||'';const v=cur===st?'':st;if(v)S.baby.pg[id]=v;else delete S.baby.pg[id];
+ S.bbQ[id]=v;save('baby');save('bbQ');render();if(token())flushAll().catch(()=>{})}
+async function flushBaby(){const ids=Object.keys(S.bbQ);if(!ids.length)return;
+ for(let tryN=0;;tryN++){const r=await getJson('baby.json');if(!r.data)return;const q={...S.bbQ};r.data.pg=r.data.pg||{};
+  for(const[k,v]of Object.entries(q)){if(v)r.data.pg[k]=v;else delete r.data.pg[k]}
+  try{await putJson('baby.json',r.data,r.sha,'app: 지원금 상태 '+Object.keys(q).join(','));S.baby=r.data;for(const k of Object.keys(q))if(S.bbQ[k]===q[k])delete S.bbQ[k];save('bbQ');save('baby');break}
+  catch(e){if(e.status!==409||tryN>=2)throw e}}}
+
 function render(){
-  const v={today:viewToday,tasks:viewTasks,cards:viewCards,health:viewHealth,lotto:viewLotto}[S.tab]||viewToday;
+  const v={today:viewToday,tasks:viewTasks,cards:viewCards,health:viewHealth,lotto:viewLotto,baby:viewBaby}[S.tab]||viewToday;
   const y=window.scrollY,focusId=document.activeElement?.id,sel=document.activeElement?.selectionStart;
   $('#app').innerHTML=v();
   {const on=$('#app .seg button.on');if(on){const sg=on.parentElement;const l=on.offsetLeft,r=l+on.offsetWidth;if(l<sg.scrollLeft||r>sg.scrollLeft+sg.clientWidth)sg.scrollLeft=Math.max(0,l-16)}}
@@ -1021,12 +1159,13 @@ function render(){
   const urg=urgentItems().length;const bt=$('#bdg-today');bt.hidden=!urg;bt.textContent=urg;
   const memoN=(S.inbox||[]).length+S.memoQ.length;const bk=$('#bdg-tasks');bk.hidden=true;
   const lb=$('#bdg-lotto'),lr=ltLeft();lb.hidden=!lr||S.tab==='lotto'||kstNow().day<5;lb.textContent=lr;
+  {const bb=$('#bdg-baby');const n=S.baby?(S.baby.gov||[]).filter(g=>(S.baby.pg||{})[g.id]==='todo').length:0;bb.hidden=!n||S.tab==='baby';bb.textContent=n}
   const{due,fresh}=dueList('all');const bc=$('#bdg-cards');bc.hidden=!(due.length+fresh.length)||S.tab==='cards';bc.textContent=due.length+fresh.length;
   if(focusId){const el=document.getElementById(focusId);if(el){el.focus();try{el.setSelectionRange(sel,sel)}catch(e){}}}
   window.scrollTo(0,y);
 }
 document.addEventListener('click',async e=>{
-  const tb=e.target.closest('[data-tab]');if(tb&&tb.closest('nav')){S.forceNight=false;if(S.tab==='lotto'&&tb.dataset.tab!=='lotto')S.ltShow={};S.tab=tb.dataset.tab;ls.set('hub-tab',S.tab);window.scrollTo(0,0);render();return}
+  const tb=e.target.closest('[data-tab]');if(tb&&tb.closest('nav')){S.forceNight=false;if(S.tab==='lotto'&&tb.dataset.tab!=='lotto')S.ltShow={};S.bbSub='';S.tab=tb.dataset.tab;ls.set('hub-tab',S.tab);window.scrollTo(0,0);render();return}
   const go=e.target.closest('[data-tab-go]');if(go){if(S.tab==='lotto')S.ltShow={};if(go.dataset.seg)S.taskSeg=go.dataset.seg;S.tab=go.dataset.tabGo;ls.set('hub-tab',S.tab);window.scrollTo(0,0);render();return}
   const sg=e.target.closest('[data-seg]');if(sg){S.taskSeg=sg.dataset.seg;render();return}
   const tk=e.target.closest('.task[data-id]');if(tk&&!e.target.closest('.scrim')){taskSheet(tk.dataset.id,tk.dataset.kind);return}
@@ -1049,6 +1188,8 @@ document.addEventListener('click',async e=>{
   else if(act==='steps-open'){S.nightDay=ymd();S.forceNight=true;render()}
   else if(act==='card-req'){const w=a.dataset.w;S.memoQ.push({id:memoId(),text:`[카드 요청] ${w}`,at:new Date().toISOString()});save('memoQ');S.cardReq=(S.cardReq||[]).concat(w);render();if(token())flushAll().then(()=>toast('카드 요청 접수 · 다음 출근길 복습에 들어가요'),()=>toast('폰에 보관 · 연결되면 보내요'));else toast('폰에 저장했어요')}
   else if(act==='drink'){const v=(S.daily[today]||{}).drink;setDaily(today,{drink:v===false?true:false});render()}
+  else if(act==='bb-go'){S.bbSub=a.dataset.p||'';window.scrollTo(0,0);render()}
+  else if(act==='bb-pg'){bbSetPg(a.dataset.id,a.dataset.st)}
   else if(act==='settings')settingsSheet();
   else if(act==='memo')memoSheet();
   else if(act==='sync'){closeSheet();toast('동기화 중…');syncAll()}
