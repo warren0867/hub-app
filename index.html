@@ -329,6 +329,7 @@ nav.tabs button svg{transition:background .15s}
 .dot.late{background:transparent;border:2px solid var(--red);width:9px;height:9px;box-sizing:border-box}
 .lateline{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--card);box-shadow:var(--shadow);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;font-weight:600;color:var(--ink2)}.lateline b{color:var(--ink3)}
 .ecd.past .n{opacity:.4}.ecd.past .lb{opacity:.5}
+.pin-in{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:22px;letter-spacing:.4em;text-align:center;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -387,7 +388,7 @@ const S={
   tab:ls.get('hub-tab','today'), baby:ls.get('hub-baby',null), bbQ:ls.get('hub-bb-q',{}), bbSub:'',
   board:ls.get('hub-board',null), lotto:ls.get('hub-lotto',null), ltMk:ls.get('hub-lotto-mk',{}), ltOpen:ls.get('hub-lotto-open',{}), ltSeen:ls.get('hub-lotto-seen',{}), ltShow:{}, tasks:ls.get('hub-tasks',null), inbody:ls.get('hub-inbody',null),
   inbox:ls.get('hub-inbox',[]), daily:ls.get('hub-daily',{}), synced:ls.get('hub-synced',''), syncErr:'',
-  cards:[], srs:ls.get('hub-srs',{}), log:ls.get('hub-studylog',{}), taskSeg:'cal', events:ls.get('hub-events',null), evQ:ls.get('hub-ev-q',[]), calMon:'', calDay:'', dictQ:'', dictDeck:'all',
+  cards:[], srs:ls.get('hub-srs',{}), log:ls.get('hub-studylog',{}), taskSeg:'cal', lock:ls.get('hub-lock',null), events:ls.get('hub-events',null), evQ:ls.get('hub-ev-q',[]), calMon:'', calDay:'', dictQ:'', dictDeck:'all',
   memoQ:ls.get('hub-memo-q',[]), dailyDirty:ls.get('hub-daily-dirty',{}), ibQ:ls.get('hub-ib-q',[]), doneQ:ls.get('hub-done-q',[]), seq:ls.get('hub-seq',0),
 };
 const save=k=>ls.set({ltOpen:'hub-lotto-open',lotto:'hub-lotto',ltMk:'hub-lotto-mk',ltSeen:'hub-lotto-seen',board:'hub-board',tasks:'hub-tasks',inbody:'hub-inbody',inbox:'hub-inbox',daily:'hub-daily',srs:'hub-srs',log:'hub-studylog',memoQ:'hub-memo-q',dailyDirty:'hub-daily-dirty',ibQ:'hub-ib-q',doneQ:'hub-done-q',seq:'hub-seq',baby:'hub-baby',bbQ:'hub-bb-q',events:'hub-events',evQ:'hub-ev-q'}[k],S[k]);
@@ -397,7 +398,8 @@ async function syncAll(quiet){
   let flushErr=null;
   try{await flushAll()}catch(e){flushErr=e}
   try{
-    const [b,t,i,inbox,lt,bb,ev]=await Promise.all([getJson('board.json'),getJson('tasks.json'),getJson('health/inbody.json'),listDir('inbox'),getJson('lotto.json'),getJson('baby.json'),getJson('events.json')]);
+    const [b,t,i,inbox,lt,bb,ev,lk]=await Promise.all([getJson('board.json'),getJson('tasks.json'),getJson('health/inbody.json'),listDir('inbox'),getJson('lotto.json'),getJson('baby.json'),getJson('events.json'),getJson('lock.json')]);
+    S.lock=lk.data||null;ls.set('hub-lock',S.lock);
     if(ev.data){S.events=ev.data;save('events')}
     if(bb.data){const pg={...(bb.data.pg||{})};for(const[k,v]of Object.entries(S.bbQ)){if(v)pg[k]=v;else delete pg[k]}S.baby={...bb.data,pg};save('baby')}
     if(!t.data&&!b.data){const e=new Error('저장소 접근 불가');e.status=404;throw e}
@@ -974,7 +976,7 @@ function viewLotto(){
     h+=`<div class="card"><h3>회차별 결과 <span class="muted">누른 회차만 열려요</span></h3>
       ${R.map(x=>{const o=!!S.ltShow[x.round];return`<button class="lt-rrow${o?' on':''}" data-act="lt-open" data-r="${x.round}" aria-expanded="${o}"><span><b>${x.round}회</b> <span class="muted">${esc(x.date||'')}</span></span><span class="muted">${o?'접기 ‹':'결과 열기 ›'}</span></button>${o?detail(x):''}`}).join('')}
       <div class="muted" style="margin-top:8px">당첨금은 세후 · ${esc(L.built)} 기준</div></div>`;
-    if(!S.ltShow.total)h+=`<button class="btn ghost lt-totbtn" data-act="lt-total" aria-expanded="false">전체 손익 보기</button>`;
+    if(!S.ltShow.total)h+=`<button class="btn ghost lt-totbtn" data-act="lt-total" aria-expanded="false">🔒 전체 손익 보기</button>`;
     else{const T0=L.total||{},Tc=num(T0.cost)??R.reduce((a,x)=>a+(num(x.cost)||0),0),Tw=num(T0.win)??R.reduce((a,x)=>a+(num(x.win)||0),0),T={cost:Tc,win:Tw,rounds:num(T0.rounds)??R.length},tp=Tw-Tc,P0=L.prior,P=P0&&num(P0.cost)!=null?{...P0,cost:num(P0.cost),wins:num(P0.wins)||0,weeks:num(P0.weeks)||0,perWeek:num(P0.perWeek)||0}:null;const all=P?tp+P.wins-P.cost:tp;
       h+=`<div class="card"><h3>전체 손익 ${P?`<span class="muted">약 ${Math.round(P.weeks/52)}년</span>`:''}<button class="link" data-act="lt-total" aria-expanded="true" style="float:right">전체 손익 접기</button></h3>
         <div style="font-size:28px;font-weight:900;letter-spacing:-.5px;color:${all>=0?'var(--mint-d)':'var(--red)'}">${all>=0?'+':''}${won(all)}원</div>
@@ -1052,6 +1054,24 @@ function gmAct(act,a){
 }
 
 /* ============ 렌더·이벤트 ============ */
+/* ============ 전체 손익 잠금 (비밀번호 해시는 비공개 hub-data/lock.json) ============ */
+async function pinHash(pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('hub-lotto-total:'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function pinSheet(mode){const set=mode==='set';
+ const s=sheet(`<h2>${set?'🔒 전체 손익 비밀번호 정하기':'🔒 전체 손익 잠금'}</h2><div class="muted" style="margin-bottom:10px">${set?'숫자 4~6자리 · 다음부터 전체 손익을 열 때마다 물어봐요':'비밀번호를 넣어 주세요'}</div>
+ <input id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="비밀번호" class="pin-in">
+ ${set?'<input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="한 번 더" class="pin-in">':''}
+ <button class="btn" data-act="${set?'pin-set':'pin-check'}" style="margin-top:10px">${set?'저장':'열기'}</button>
+ ${set?'':'<div class="muted" style="margin-top:10px;text-align:center">잊었으면 Claude에게 "복권 비밀번호 초기화해줘"</div>'}`);
+ setTimeout(()=>$('#pin1',s)?.focus(),60);
+ s.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();s.querySelector('[data-act^="pin-"]')?.click()}})}
+async function pinAct(act){
+ if(act==='pin-set'){const a=$('#pin1').value,b=$('#pin2').value;if(!/^\d{4,6}$/.test(a)){toast('숫자 4~6자리로 정해 주세요');return}if(a!==b){toast('두 번 넣은 게 달라요');return}
+  if(!token()){toast('연결된 뒤에 정할 수 있어요');return}
+  try{const r=await getJson('lock.json');const d={...(r.data||{}),lottoTotal:await pinHash(a),set:ymd()};await putJson('lock.json',d,r.sha,'app: 전체 손익 비밀번호 설정');S.lock=d;ls.set('hub-lock',d);closeSheet();S.ltShow.total=1;render();toast('비밀번호 저장 · 다음부터 물어봐요')}catch(e){toast('저장 실패: '+errLabel(e))}}
+ else if(act==='pin-check'){const now=Date.now();if((S.pinWait||0)>now){toast(`${Math.ceil((S.pinWait-now)/1000)}초 뒤 다시`);return}
+  const ok=(await pinHash($('#pin1').value))===S.lock?.lottoTotal;
+  if(ok){S.pinFail=0;closeSheet();S.ltShow.total=1;render()}else{S.pinFail=(S.pinFail||0)+1;$('#pin1').value='';if(S.pinFail>=5){S.pinWait=now+30000;S.pinFail=0;toast('5번 틀려서 30초 잠깐 잠가요')}else toast(`비밀번호가 달라요 (${S.pinFail}/5)`)}}}
+
 /* ============ 일정·달력 (데이터: hub-data/events.json + 할일 기한 + 육아) ============ */
 const evId=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 /* 육아에서 할 일로 올릴 것: 열린 영유아 검진(기간 끝=기한), '신청할 것' 지원금(신청 마감=기한) */
@@ -1272,7 +1292,8 @@ document.addEventListener('click',async e=>{
   else if(['quiz','spot','examples','quiz-pick','spot-pick','spot-check','spot-rule','ex-step','gm-next','gm-close'].includes(act))gmAct(act,a);
   else if(act==='lt-copy'){const t=a.dataset.t;navigator.clipboard?.writeText(t).then(()=>toast('복사했어요'),()=>toast('복사 실패'))}
   else if(act==='lt-open'){const r=a.dataset.r;if(S.ltShow[r])delete S.ltShow[r];else{S.ltShow[r]=1;S.ltSeen[r]=1;save('ltSeen')}render()}
-  else if(act==='lt-total'){S.ltShow.total=!S.ltShow.total;render()}
+  else if(act==='lt-total'){if(S.ltShow.total){S.ltShow.total=false;render()}else pinSheet(S.lock?.lottoTotal?'check':'set')}
+  else if(act==='pin-set'||act==='pin-check')pinAct(act);
   else if(act==='backup')backup();
   else if(act==='memo-save')saveMemo();
   else if(act==='hide-board'){const hd=ls.get('hub-hidden',{});hd[a.dataset.tx]=ymd();ls.set('hub-hidden',hd);closeSheet();render();toast('목록에서 뺐어요')}
