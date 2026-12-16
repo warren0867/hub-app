@@ -354,6 +354,7 @@ nav.tabs button svg{transition:background .15s}
 .bb-back{padding:0 8px;margin-left:-8px}
 .bb-menu .bb-row{min-height:58px}
 nav.tabs button.on{color:var(--mint-d)}
+.hhero2{margin:0 0 12px}.hhero2 .hk{font-size:12px;color:var(--ink3)}.hhero2 .hm{font-size:17px;font-weight:800;margin-top:2px}.hhero2 .bigs{display:none}
 .tdrow{display:flex;align-items:flex-start;gap:6px;border-top:1px solid var(--line)}.card h3+.tdrow{border-top:0}
 .tdrow .tdk{flex:none;width:52px;padding-top:12px;font-size:12px;font-weight:800;color:var(--ink2)}.tdrow .cal-it{border-top:0;flex:1;min-width:0}
 .h3r{display:flex;gap:14px}.tdlate{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:13px;font-weight:600;color:var(--ink2);min-height:40px}
@@ -812,16 +813,17 @@ function viewCards(){
   let list=S.cards;if(S.dictDeck!=='all')list=list.filter(c=>inDeck(c,S.dictDeck));
   if(q)list=list.filter(c=>(c.term+' '+c.full+' '+c.say+' '+c.def).toLowerCase().includes(q));
   const shown=q?list.slice(0,60):[];
-  return `<header class="top"><div><div class="sub">마케팅·개발·쿠팡 파트너스 ${S.cards.length}장</div><h1>학습</h1></div>${MB()}${RB()}<button class="icon-btn" data-act="study-audio" aria-label="듣기">${SPK}</button></header>${wordCard()}
+  return `<header class="top"><div><div class="sub">마케팅·개발·쿠팡 파트너스 ${S.cards.length}장</div><h1>학습</h1></div>${MB()}${RB()}<button class="icon-btn" data-act="study-audio" aria-label="듣기">${SPK}</button></header>
+  <button class="btn" data-act="study" data-deck="all" style="margin-bottom:12px">${due.length+fresh.length?`오늘 카드 시작 · ${due.length+fresh.length}장`:'오늘 몫 끝 · 더 보기'}</button>
+  <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--ink3)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="dictq" placeholder="용어 찾기 (회의 중에 들은 말)" value="${esc(S.dictQ)}" autocomplete="off"></div>
+  ${q?`<div class="card">${shown.length?shown.map(c=>`<button class="dict-item" data-card="${esc(c.id)}"><div class="a">${esc(c.term)} <span class="muted">${esc(c.full!==c.term?c.full:'')}</span></div><div class="b">${esc(c.def)}</div></button>`).join(''):((S.cardReq||[]).includes(S.dictQ.trim())?`<div class="empty">‘${esc(S.dictQ.trim())}’ 카드 요청했어요 ✓</div>`:`<div class="empty">‘${esc(S.dictQ.trim())}’ 카드가 아직 없어요</div><button class="btn" data-act="card-req" data-w="${esc(S.dictQ.trim())}">‘${esc(S.dictQ.trim())}’ 카드로 만들어 달라고 요청</button>`)}</div>`:''}
+  ${wordCard()}
   <div class="card prog3"><div class="pg"><div class="l">외운 카드</div><div class="n">${learned()}<small> / ${S.cards.length}</small></div><div class="pbar"><i style="width:${S.cards.length?Math.round(learned()/S.cards.length*100):0}%"></i></div></div>
   <div class="pg"><div class="l">오늘</div><div class="n">${S.log[today]?.n||0}<small>장</small></div><div class="muted">${due.length+fresh.length?`${due.length+fresh.length}장 남음`:'오늘 몫 끝'}</div></div>
   <div class="pg"><div class="l">연속</div><div class="n">${streak()}<small>일</small></div><div class="muted">${streak()?'🔥 이어가는 중':'오늘 시작'}</div></div></div>
   ${!S.cards.length?`<div class="card"><div class="empty">카드는 비공개 저장소에 있어요. 설정에서 연결하면 내려받아요.</div><button class="btn" data-act="settings">연결하기</button></div>`:''}
-  <button class="btn" data-act="study" data-deck="all" style="margin-bottom:12px">${due.length+fresh.length?`오늘 카드 시작 · ${due.length+fresh.length}장`:'오늘 몫 끝 · 더 보기'}</button>
   ${S.cards.length?`<div class="card"><h3>연습</h3><div class="play3"><button data-act="quiz"><span class="e">❓</span><b>퀴즈 10문제</b><span class="muted">4지선다</span></button>${S.play?`<button data-act="spot"><span class="e">🔍</span><b>틀린 곳 찾기</b><span class="muted">파트너스 글 ${S.play.spot.length}개</span></button><button data-act="examples"><span class="e">📝</span><b>활동 예시</b><span class="muted">잘 쓴 글 ${S.play.examples.length}개</span></button>`:''}</div></div>`:''}
   <div class="decks">${decks}</div>
-  <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--ink3)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="dictq" placeholder="용어 찾기 (회의 중에 들은 말)" value="${esc(S.dictQ)}" autocomplete="off"></div>
-  ${q?`<div class="card">${shown.length?shown.map(c=>`<button class="dict-item" data-card="${esc(c.id)}"><div class="a">${esc(c.term)} <span class="muted">${esc(c.full!==c.term?c.full:'')}</span></div><div class="b">${esc(c.def)}</div></button>`).join(''):((S.cardReq||[]).includes(S.dictQ.trim())?`<div class="empty">‘${esc(S.dictQ.trim())}’ 카드 요청했어요 ✓</div>`:`<div class="empty">‘${esc(S.dictQ.trim())}’ 카드가 아직 없어요</div><button class="btn" data-act="card-req" data-w="${esc(S.dictQ.trim())}">‘${esc(S.dictQ.trim())}’ 카드로 만들어 달라고 요청</button>`)}</div>`:''}
   <div class="card"><h3>설정</h3><div class="row"><span style="font-size:14px">하루 새 카드</span><span><button class="chip" data-act="npd" data-v="-5">−5</button> <b id="npd">${newPerDay()}</b>장 <button class="chip" data-act="npd" data-v="5">+5</button></span></div></div>`;
 }
 function cardSheet(id){
@@ -886,26 +888,14 @@ function viewHealth(){
       :f===0&&m>0?'근육이 늘었고 지방은 그대로예요':f===0&&m===0?'지방·근육 모두 그대로예요':f===0&&m<0?'지방은 그대로, 근육이 조금 줄었어요'
       :m>0?'근육과 지방이 함께 늘었어요':'지방이 늘었어요';
     const big=(l,v,goodDown)=>v==null?'':`<div class="bc"><div class="l">${l}</div><div class="v ${v===0?'':(v<0)===goodDown?'good':'bad'}">${v>0?'+':v<0?'−':''}${n1(Math.abs(v))}<small>kg</small></div></div>`;
-    hero=`<div class="card hhero"><div class="hk">${+F.date.slice(5,7)}/${+F.date.slice(8)} → ${+L.date.slice(5,7)}/${+L.date.slice(8)} · ${R.length}회 측정</div><div class="hm">${msg}</div>
+    hero=`<div class="hhero2"><div class="hk">${+F.date.slice(5,7)}/${+F.date.slice(8)} → ${+L.date.slice(5,7)}/${+L.date.slice(8)} · ${R.length}회 측정</div><div class="hm">${msg}</div>
       <div class="bigs">${big('체지방량',df,true)}${big('골격근',dm,false)}${big('체중',dw,true)}</div></div>`}
   const tile=(l,k,unit,goodDown,dec=1)=>{const v=num(L?.[k]);if(v==null)return'';const p=num(P?.[k]);const dv=p!=null?v-p:null;
     return `<div class="tl"><div class="l">${l}</div><div class="v">${dec?n1(+v):(+v).toLocaleString()}<small>${unit}</small></div>${dv!=null&&goodDown!=null?`<div class="dlt ${Math.abs(dv)<0.05?'':(dv<0)===goodDown?'good':'bad'}">${Math.abs(dv)<0.05?'변화 없음':fmtDelta(dv,unit==='%'?'%p':unit)}</div>`:dv!=null?`<div class="dlt">${fmtDelta(dv,unit)}</div>`:'<div class="dlt">&nbsp;</div>'}</div>`};
   const extra=[L?.score!=null?tile('인바디 점수','score','점',false,0):'',L?.visceral!=null?tile('내장지방 레벨','visceral','',true,0):'',num(L?.whr)!=null?`<div class="tl"><div class="l">복부지방률</div><div class="v">${num(L.whr)}</div><div class="dlt">&nbsp;</div></div>`:'',L?.bmr!=null?tile('기초대사량','bmr','kcal',null,0):'',L?.bmi!=null?tile('BMI','bmi','',true):''].join('');
   const dd=S.daily[today]||{};
-  return `<header class="top"><div><div class="sub">인바디 ${R.length}회${S.inbody?.device?' · '+esc(S.inbody.device):''}</div><h1>건강</h1></div>${MB()}${RB()}</header>${weekCard()}
-  ${hero}
-  ${L?`<div class="card"><h3>추이</h3>
-    <div class="seg3">${Object.entries(HM).map(([k,[l]])=>`<button class="${k===hk?'on':''}" data-act="h-metric" data-k="${k}">${l}</button>`).join('')}</div>
-    ${trendChart(R,hk)}</div>
-  <div class="card"><h3>최근 측정 <span class="muted">${+L.date.slice(5,7)}/${+L.date.slice(8)}${P?` · 직전(${+P.date.slice(5,7)}/${+P.date.slice(8)}) 대비`:''}</span></h3>
-    <div class="tiles">${tile('체중','weight','kg',true)}${tile('골격근','muscle','kg',false)}${tile('체지방률','fatPct','%',true)}${tile('체지방량','fatKg','kg',true)}${extra}</div>
-    ${S.inbody?.goal?.note?`<div class="note">🎯 ${esc(S.inbody.goal.note)}</div>`:''}
-    ${S.inbody?.next?`<div class="nextm"><span class="chip">다음 측정</span> ${esc(S.inbody.next)}</div>`:''}
-    <button class="btn ghost" data-act="ib-toggle" style="margin-top:12px">＋ 인바디 결과 입력</button>
-    <div id="ibform" hidden><div class="form" style="margin-top:10px"><label>측정일<input id="ib-date" type="date" value="${today}"></label><label>체중 kg<input id="ib-w" inputmode="decimal"></label><label>골격근 kg<input id="ib-m" inputmode="decimal"></label><label>체지방률 %<input id="ib-f" inputmode="decimal"></label></div>
-    <button class="btn" data-act="ib-save" style="margin-top:10px">저장</button><div class="muted" style="margin-top:6px">결과지 사진을 Claude에게 보내면 전체 항목을 대신 넣어줘요.</div></div></div>`
-  :`<div class="card"><div class="empty">인바디 기록이 없어요</div><button class="btn ghost" data-act="ib-toggle">＋ 인바디 결과 입력</button><div id="ibform" hidden><div class="form" style="margin-top:10px"><label>측정일<input id="ib-date" type="date" value="${today}"></label><label>체중 kg<input id="ib-w" inputmode="decimal"></label><label>골격근 kg<input id="ib-m" inputmode="decimal"></label><label>체지방률 %<input id="ib-f" inputmode="decimal"></label></div><button class="btn" data-act="ib-save" style="margin-top:10px">저장</button></div></div>`}
-  <div class="card"><h3>오늘 체크인 <span class="muted">${d0.getMonth()+1}/${Number(ymd().slice(8))}</span></h3><div class="checkin">
+  return `<header class="top"><div><div class="sub">인바디 ${R.length}회${S.inbody?.device?' · '+esc(S.inbody.device):''}</div><h1>건강</h1></div>${MB()}${RB()}</header>
+  <div class="card"><h3>오늘 운동했어요? <span class="muted">${d0.getMonth()+1}/${Number(ymd().slice(8))}</span></h3><div class="checkin">
       <button class="ck ${dd.gym?'on':''}" data-act="gym"><span class="e">🏋️</span><span class="l">운동</span><span class="v">${dd.gym?'했음':'안 함'}</span></button>
       <label class="ck ${num(dd.steps)!=null?'on':''}"><span class="e">👟</span><span class="l">걸음 수</span><input id="steps" inputmode="numeric" pattern="[0-9]*" placeholder="입력" value="${num(dd.steps)??''}"></label>
       <button class="ck drink ${dd.drink?'on':''}" data-act="drink"><span class="e">🍺</span><span class="l">음주</span><span class="v">${dd.drink?'마심':dd.drink===false?'안 마심':'—'}</span></button></div>
@@ -920,6 +910,16 @@ function viewHealth(){
     <div class="subh">걸음 수</div>${stepsChart(mon,dim,today)}
     <div class="subh">달력</div><div class="cal">${cal}</div>
     <div class="legend"><span><i style="background:var(--mint-s);outline:1px solid var(--mint)"></i>운동</span><span><i style="background:var(--amber)"></i>음주</span><span><i style="background:var(--blue)"></i>만보</span></div></div>
+  ${L?`<div class="card"><h3>인바디 <span class="muted">${+L.date.slice(5,7)}/${+L.date.slice(8)}${P?` · 직전(${+P.date.slice(5,7)}/${+P.date.slice(8)}) 대비`:''}</span></h3>${hero}
+    <div class="tiles">${tile('체중','weight','kg',true)}${tile('골격근','muscle','kg',false)}${tile('체지방률','fatPct','%',true)}${tile('체지방량','fatKg','kg',true)}${extra}</div>
+    ${S.inbody?.goal?.note?`<div class="note">🎯 ${esc(S.inbody.goal.note)}</div>`:''}
+    <div class="subh">추이</div><div class="seg3">${Object.entries(HM).map(([k,[l]])=>`<button class="${k===hk?'on':''}" data-act="h-metric" data-k="${k}">${l}</button>`).join('')}</div>
+    ${trendChart(R,hk)}
+    ${S.inbody?.next?`<div class="nextm"><span class="chip">다음 측정</span> ${esc(S.inbody.next)}</div>`:''}
+    <button class="btn ghost" data-act="ib-toggle" style="margin-top:12px">＋ 인바디 결과 입력</button>
+    <div id="ibform" hidden><div class="form" style="margin-top:10px"><label>측정일<input id="ib-date" type="date" value="${today}"></label><label>체중 kg<input id="ib-w" inputmode="decimal"></label><label>골격근 kg<input id="ib-m" inputmode="decimal"></label><label>체지방률 %<input id="ib-f" inputmode="decimal"></label></div>
+    <button class="btn" data-act="ib-save" style="margin-top:10px">저장</button><div class="muted" style="margin-top:6px">결과지 사진을 Claude에게 보내면 전체 항목을 대신 넣어줘요.</div></div></div>`
+  :`<div class="card"><div class="empty">인바디 기록이 없어요</div><button class="btn ghost" data-act="ib-toggle">＋ 인바디 결과 입력</button><div id="ibform" hidden><div class="form" style="margin-top:10px"><label>측정일<input id="ib-date" type="date" value="${today}"></label><label>체중 kg<input id="ib-w" inputmode="decimal"></label><label>골격근 kg<input id="ib-m" inputmode="decimal"></label><label>체지방률 %<input id="ib-f" inputmode="decimal"></label></div><button class="btn" data-act="ib-save" style="margin-top:10px">저장</button></div></div>`}
   ${S.inbody?.checkup?`<div class="card"><h3>검진</h3><div style="font-size:14px">${esc(S.inbody.checkup)}</div></div>`:''}`;
 }
 
@@ -1265,7 +1265,7 @@ function calView(){const t=ymd();const cur=S.calMon||t.slice(0,7);const d0=new D
  const SL=M[sel]||[];const sd=new Date(sel+'T00:00:00');
  return `<div class="card ecal"><div class="row ecal-h"><button data-act="cal-mon" data-m="${mv(-1)}" aria-label="이전 달">‹</button><b>${d0.getFullYear()}년 ${d0.getMonth()+1}월</b><button data-act="cal-mon" data-m="${mv(1)}" aria-label="다음 달">›</button>${sel!==t?`<button class="ecal-t" data-act="cal-mon" data-m="${t.slice(0,7)}">오늘</button>`:''}</div>
  <div class="ecal-g">${g}</div><div class="legend"><span><i style="background:var(--blue)"></i>일정</span><span><i style="background:var(--amber)"></i>할일 기한</span><span><i style="background:var(--mint)"></i>육아</span></div></div>
- <div class="card"><h3>${sd.getMonth()+1}월 ${sd.getDate()}일 ${WD[sd.getDay()]}요일 <button data-act="ev-new" data-d="${sel}">＋ 일정 추가</button></h3>${SL.length?SL.map(calRow).join(''):'<div class="empty">일정 없음</div>'}</div>${(()=>{const e2=addDays(t,14),N=calItems(addDays(t,1),e2),ds=Object.keys(N).sort().filter(d=>d!==sel);return ds.length?`<div class="card"><h3>앞으로 2주</h3>${ds.map(d=>{const dd=new Date(d+'T00:00:00'),n=daysBetween(t,d);return `<div class="cal-day"><div class="cdl">${n===1?'내일':`${dd.getMonth()+1}/${dd.getDate()} ${WD[dd.getDay()]} · D-${n}`}</div>${N[d].map(calRow).join('')}</div>`}).join('')}</div>`:''})()}`}
+ <div class="card"><h3>${sd.getMonth()+1}월 ${sd.getDate()}일 ${WD[sd.getDay()]}요일 <button data-act="ev-new" data-d="${sel}">＋ 일정 추가</button></h3>${SL.length?SL.map(calRow).join(''):'<div class="empty">일정 없음</div>'}</div>${(()=>{const e2=addDays(t,14),N=calItems(addDays(t,1),e2),ds=Object.keys(N).sort().filter(d=>d!==sel);return ds.length?`<div class="card"><h3>앞으로 2주</h3>${ds.map(d=>{const dd=new Date(d+'T00:00:00'),n=daysBetween(t,d);return N[d].map((x,xi)=>`<div class="tdrow"><span class="tdk">${xi?'':n===1?'내일':`${dd.getMonth()+1}/${dd.getDate()} ${WD[dd.getDay()]}`}</span>${calRow(x)}</div>`).join('')}).join('')}</div>`:''})()}`}
 function evSheet(date,id){const e=id?visibleEvents().get(id):null;
  if(id&&!e){toast('이미 지운 일정이에요');return}
  if(e){sheet(`<h2 style="word-break:keep-all">${esc(e.text)}</h2><div class="meta" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="chip blue">${esc(e.date)}${e.time?' '+esc(e.time):''}</span>${e.project?`<span class="chip">${esc(e.project)}</span>`:''}</div>
