@@ -1405,21 +1405,41 @@ function bbFocusGov(id){
  card.scrollIntoView({block:'center'});
 }
 const BB_ST=[['todo','신청할 것'],['app','신청함'],['get','받는 중'],['na','해당 없음']];
+const bbWon=m=>{const e=Math.floor(m/10000),r=Math.round(m%10000);return (e?e+'억':'')+(r?(e?' ':'')+r.toLocaleString()+'만':'')};
+function bbIncY(g){const i=g.inc,m=S.baby?.inc?.m;if(!i)return null;if(i.k==='amt')return i.y;return (i.k==='pct'||i.k==='soft')&&m?.[i.n]?Math.floor(m[i.n]*i.p/100*12/10000):null}
+function bbIncLab(g){const i=g.inc;if(!i)return '';const y=bbIncY(g);
+ if(i.k==='none')return '소득 안 봄';if(i.k==='biz')return '일하는 형태로 결정';if(i.k==='wait')return '시행 전·확정 전';if(i.k==='etc')return '소득 기준 따로 확인';
+ return i.k==='amt'?`부부 합산 연 ${bbWon(y)} ${i.lt?'미만':'이하'}`:`${i.n}인 가족 연 ${bbWon(y)}${i.k==='soft'?' 넘어도 가능':' 이하'}`}
+function bbIncChip(g){const i=g.inc,y=bbIncY(g),me=Number(ls.get('hub-bb-inc',0));if(!i)return '';
+ const over=me&&y&&(i.lt?me>=y:me>y),c=i.k==='none'||i.k==='soft'?'mint':me&&y?(over?'red':'mint'):'';
+ return `<span class="chip ${c}">💰 ${esc(bbIncLab(g))}${me&&y&&i.k!=='soft'?(over?(i.y2?' · 맞벌이 기준 확인':' · 넘음'):' · 기준 안'):''}</span>`}
+function bbIncH(){const B=S.baby,pg=B.pg||{},me=Number(ls.get('hub-bb-inc',0)),m=B.inc?.m||{};
+ const L=(B.gov||[]).filter(g=>g.inc&&g.id!=='g15'),by=k=>L.filter(g=>k.includes(g.inc.k)),lim=by(['pct','amt']).sort((a,b)=>bbIncY(a)-bbIncY(b));
+ const li=a=>a.map(g=>bbGovCard(g)).join('');
+ let h=`<div class="card"><h3>우리 집 1년 소득</h3><div class="muted">부부 세전 합산(만 원). 이 폰에만 저장되고 어디에도 올라가지 않아요.</div><div class="row" style="gap:8px;margin-top:8px"><input id="bb-inc" inputmode="numeric" pattern="[0-9]*" aria-label="부부 세전 합산 연소득, 만 원" placeholder="예: 8000" value="${me||''}" style="flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line,#d7dde5);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px"><button class="btn" style="width:auto;flex:none;padding:11px 20px;margin:0" data-act="bb-inc-set">비교</button></div></div>`;
+ h+=`<div class="card"><h3>소득선 한눈에</h3>${lim.map(g=>`<button class="row bb-u" style="width:100%;text-align:left" data-act="bb-go" data-p="gov" data-gid="${esc(g.id)}"><div style="min-width:0"><b>${esc(g.ic)} ${esc(g.n)}</b><div class="bb-chips">${bbIncChip(g)}</div></div><span>›</span></button>`).join('')}<div class="muted bb-src">${esc(B.inc?.y||'')}년 기준중위소득 월 3인 ${Math.floor((m[3]||0)/10000)}만 · 4인 ${Math.floor((m[4]||0)/10000)}만. 둘째가 태어나면 4인. 실제 판정은 건강보험료나 소득·재산 조사로 해서 조금 다를 수 있어요.</div></div>`;
+ h+=`<div class="bb-sec">소득 제한 있음 · 기준 낮은 순 ${lim.length}</div>${li(lim)}`;
+ const no=by(['none','soft']);h+=`<details class="bb-fold"><summary>✅ 소득이 늘어도 받음 ${no.length}</summary>${li(no)}</details>`;
+ for(const [t,k] of [['📄 공고문·계산 따로 확인',['etc']],['💼 일하는 형태로 결정',['biz']],['⏳ 확정 전',['wait']]]){const a=by(k);if(a.length)h+=`<details class="bb-fold"><summary>${t} ${a.length}</summary>${li(a)}</details>`}
+ return h}
 function bbGovCard(g){const st=BB_ST.find(([key])=>key===S.baby?.pg?.[g.id])?.[0]||'',wn=bbWin(g),B=S.baby;
  let href='';
  try{const u=new URL(g.u);if(u.protocol==='https:')href=u.href}catch{}
  return `<div id="bb-gov-${esc(g.id)}" class="card bb-g ${st?'st-'+st:''}"><div class="row" style="align-items:flex-start"><div style="min-width:0"><b>${esc(g.ic)} ${esc(g.n)}</b><div class="bb-amt">${bbRich(g.a)}</div>
- <div class="bb-chips">${wn?`<span class="chip ${wn.st==='late'?'red':wn.st==='now'?'mint':'blue'}">📅 ${wn.lab}</span>`:''}<span class="chip">${esc(B.fit?.[g.f])}</span></div></div></div>
+ <div class="bb-chips">${wn?`<span class="chip ${wn.st==='late'?'red':wn.st==='now'?'mint':'blue'}">📅 ${wn.lab}</span>`:''}<span class="chip">${esc(B.fit?.[g.f])}</span>${bbIncChip(g)}</div></div></div>
  <div class="bb-stb">${BB_ST.map(([k,v])=>`<button data-act="bb-pg" data-id="${esc(g.id)}" data-st="${k}" aria-pressed="${st===k}" class="${st===k?'on':''}">${v}</button>`).join('')}</div>
- <details><summary>조건 · 언제 · 어디서</summary><div class="bb-dl"><p><b>조건</b> ${bbRich(g.w)}</p><p><b>언제</b> ${bbRich(g.t)}</p><p><b>어디서</b> ${bbRich(g.h)}${g.tel?' · '+esc(g.tel):''}</p><p class="muted">${href?`<a href="${esc(href)}" target="_blank" rel="noopener">${esc(g.src||'공식 안내')} ↗</a>`:esc(g.src)}</p></div></details></div>`}
+ <details><summary>조건 · 언제 · 어디서</summary><div class="bb-dl"><p><b>조건</b> ${bbRich(g.w)}</p>${g.inc?`<p><b>소득</b> ${esc(bbIncLab(g))}${g.inc.x?' · '+esc(g.inc.x):''}</p>`:''}<p><b>언제</b> ${bbRich(g.t)}</p><p><b>어디서</b> ${bbRich(g.h)}${g.tel?' · '+esc(g.tel):''}</p><p class="muted">${href?`<a href="${esc(href)}" target="_blank" rel="noopener">${esc(g.src||'공식 안내')} ↗</a>`:esc(g.src)}</p></div></details></div>`}
 function bbGovH(){const B=S.baby,pg=B.pg||{};const W=(B.gov||[]).map(g=>({g,w:bbWin(g)})),fin=x=>['app','get','na'].includes(pg[x.g.id]);
  const cnt=k=>(B.gov||[]).filter(g=>k?pg[g.id]===k:!pg[g.id]).length;
- let h=`<div class="muted bb-src">상태를 다시 누르면 해제됩니다. 처리한 항목은 아래에 모아둡니다.</div><div class="bb-sum">${[['','확인 안 함'],['todo','신청할 것'],['app','신청함'],['get','받는 중']].map(([k,v])=>`<div class="card"><b>${cnt(k)}</b><span>${v}</span></div>`).join('')}</div>`;
+ const tab=`<div class="seg3"><button data-act="bb-gv" data-v="" class="${S.bbGv?'':'on'}" aria-pressed="${!S.bbGv}">신청 시기별</button><button data-act="bb-gv" data-v="inc" class="${S.bbGv?'on':''}" aria-pressed="${!!S.bbGv}">소득 기준별</button></div>`;
+ const foot=`<div class="muted bb-src">점검 ${esc(B.checked||'')} · 신청 전 공고문 최종 확인</div>`;
+ if(S.bbGv)return tab+bbIncH()+foot;
+ let h=tab+`<div class="muted bb-src">상태를 다시 누르면 해제됩니다. 처리한 항목은 아래에 모아둡니다.</div><div class="bb-sum">${[['','확인 안 함'],['todo','신청할 것'],['app','신청함'],['get','받는 중']].map(([k,v])=>`<div class="card"><b>${cnt(k)}</b><span>${v}</span></div>`).join('')}</div>`;
  const grp=[['⚠️ 마감 지남 — 확인 필요',W.filter(x=>x.w&&x.w.st==='late'&&!fin(x))],['지금 신청 가능 · 마감순',W.filter(x=>!fin(x)&&x.w?.st==='now').sort((a,b)=>(a.w.e?+a.w.e:9e15)-(b.w.e?+b.w.e:9e15))],
   ['📆 나중에 열림',W.filter(x=>!fin(x)&&x.w?.st==='soon').sort((a,b)=>a.w.s-b.w.s)],['📌 정해진 때 없음',W.filter(x=>!fin(x)&&!x.w&&x.g.f!=='n'&&x.g.id!=='g15')],
   ['⏳ 시행 전·대상 아님',W.filter(x=>!fin(x)&&!x.w&&(x.g.f==='n'||x.g.id==='g15'))],['신청함 · 받는 중 · 해당 없음',W.filter(fin)]];
  grp.forEach(([t,a],k)=>{if(!a.length)return;h+=k>=3?`<details class="bb-fold"><summary>${t} ${a.length}</summary>${a.map(x=>bbGovCard(x.g)).join('')}</details>`:`<div class="bb-sec">${t} ${a.length}</div>${a.map(x=>bbGovCard(x.g)).join('')}`});
- return h+`<div class="muted bb-src">점검 ${esc(B.checked||'')} · 신청 전 공고문 최종 확인</div>`}
+ return h+foot}
 function bbAgeH(){let h=bbHdr();const ks=bbKids();
  for(const s of BB_STAGE){const who=ks.filter(k=>{const m=bbAge(k.b);return m>=s[0]&&m<=s[1]}).map(k=>k.n);
   h+=`<details class="card bb-stage"${who.length?' open':''}><summary><b>${s[2]}</b>${who.length?`<span class="chip mint">지금 ${esc(who.join('·'))}</span>`:''}</summary>${s[3].map(x=>`<div class="bb-tip"><span>${x[0]}</span><div>${x[1]}</div></div>`).join('')}</details>`}
@@ -1565,6 +1585,8 @@ document.addEventListener('click',async e=>{
   else if(act==='drink'){const v=(S.daily[today]||{}).drink;setDaily(today,{drink:v===false?true:false});render()}
   else if(act==='more-upcoming'){S.showUpcoming=!S.showUpcoming;render()}
   else if(act==='bb-go'){S.tab='baby';ls.set('hub-tab','baby');S.bbSub=a.dataset.p||'';window.scrollTo(0,0);render();if(a.dataset.gid)bbFocusGov(a.dataset.gid)}
+  else if(act==='bb-gv'){S.bbGv=a.dataset.v;render()}
+  else if(act==='bb-inc-set'){const n=Number(($('#bb-inc')?.value||'').replace(/[^0-9]/g,''));ls.set('hub-bb-inc',n);render();toast(n?'이 폰에만 저장했어요':'지웠어요')}
   else if(act==='bb-pg'){bbSetPg(a.dataset.id,a.dataset.st)}
   else if(act==='settings')settingsSheet();
   else if(act==='memo')memoSheet();
